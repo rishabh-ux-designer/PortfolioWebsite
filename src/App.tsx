@@ -39,18 +39,38 @@ function PixelFlower({ className }: { className?: string }) {
 
 function AboutCard() {
   const name = 'Rishabh Negi'
+  const cardRef = useRef<HTMLDivElement>(null)
+  const [inView, setInView] = useState(false)
   const [hovered, setHovered] = useState(false)
-  const [pinned, setPinned] = useState(false)
-  const flipped = hovered || pinned
+  const [manualFlip, setManualFlip] = useState<boolean | null>(null)
+  const flipped = manualFlip ?? (inView || hovered)
+
+  useEffect(() => {
+    const card = cardRef.current
+    if (!card || !('IntersectionObserver' in window)) return
+
+    const observer = new IntersectionObserver(([entry]) => {
+      // Separate thresholds prevent repeated flips near the viewport edge.
+      if (entry.intersectionRatio >= 0.5) {
+        setInView(true)
+      } else if (entry.intersectionRatio <= 0.15) {
+        setInView(false)
+        setHovered(false)
+        setManualFlip(null)
+      }
+    }, { threshold: [0.15, 0.5] })
+
+    observer.observe(card)
+    return () => observer.disconnect()
+  }, [])
 
   function endHover(event: PointerEvent<HTMLButtonElement>) {
     if (event.pointerType === 'touch') return
     setHovered(false)
-    setPinned(false)
   }
 
   return (
-    <div className="about-card" data-flipped={flipped}>
+    <div className="about-card" ref={cardRef} data-flipped={flipped}>
       <div className="about-card-turn">
         <div className="about-card-face about-card-front" aria-hidden="true">
           <div className="about-card-top"><span>FIELD NOTES</span><span>RN / 01</span></div>
@@ -59,7 +79,7 @@ function AboutCard() {
         </div>
         <div className="about-card-face about-card-back" aria-hidden={!flipped}>
           <img src="/rishabh-negi.webp" alt={`Portrait of ${name}`} width={900} height={900} decoding="async" />
-          {pinned && <span className="about-card-back-label" aria-hidden="true">Back to name</span>}
+          {(inView || manualFlip === true) && <span className="about-card-back-label" aria-hidden="true">Back to name</span>}
         </div>
       </div>
       {/* Keep the hover target stationary while the card turns. */}
@@ -68,11 +88,15 @@ function AboutCard() {
         className="about-card-trigger"
         aria-label={`${name} — profile photo`}
         aria-pressed={flipped}
-        onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHovered(true) }}
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'touch') return
+          setHovered(true)
+          setManualFlip((current) => current === false ? null : current)
+        }}
         onPointerLeave={endHover}
         onPointerCancel={endHover}
-        onClick={() => { if (!hovered) setPinned((open) => !open) }}
-        onBlur={() => setPinned(false)}
+        onClick={() => setManualFlip(!flipped)}
+        onBlur={() => setManualFlip(null)}
       >
         <span aria-hidden="true">{name}</span>
       </button>
@@ -255,7 +279,7 @@ function Experience() {
       <div className="section-head experience-heading">
         <div>
           <p className="eyebrow section-kicker"><span>03 //</span> TEAMS I’VE WORKED WITH</p>
-          <h3 id="experience-title">My <em>experience.</em></h3>
+          <h3 className="text-[49px]" id="experience-title">My <em>experience.</em></h3>
         </div>
         <a className="primary-button" href={resume} download>Download résumé <span className="sr-only">(PDF)</span><Icon name="download" size={17} /></a>
       </div>
@@ -314,7 +338,7 @@ function Portfolio() {
         <section className="wrap hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow hero-label"><span className="label-dot" /> UX / PRODUCT DESIGNER <span className="label-divider" /> DELHI, INDIA</p>
-            <h1 id="hero-title">Design that<br />feels <em>human.</em></h1>
+            <h1 className="text-[68px]" id="hero-title">Design that<br />feels <em>human.</em></h1>
             <p className="hero-intro">Hey, I’m Rishabh. I’m a product designer who looks at how people use things, where they get stuck, and what would make the experience easier.</p>
             <div className="hero-actions">
               <a className="primary-button" href="#work">Explore my work <Icon name="down" size={17} /></a>
@@ -327,7 +351,7 @@ function Portfolio() {
           <div className="section-head">
             <div>
               <p className="eyebrow section-kicker"><span>01 //</span> THE PORTFOLIO</p>
-              <h2 id="work-title">Selected <em>work.</em></h2>
+              <h2 className="text-[53px]" id="work-title">Selected <em>work.</em></h2>
             </div>
             <p>A few projects, from bringing doctors’ discussions into iECHO to helping households book reliable domestic help.</p>
           </div>
@@ -342,7 +366,7 @@ function Portfolio() {
               <AboutCard />
               <div className="about-copy">
                 <p className="eyebrow section-kicker"><span>02 //</span> ABOUT ME</p>
-                <h2 id="about-title">Hey, I’m<br />Rishabh <em>Negi.</em></h2>
+                <h2 className="text-[49px]" id="about-title">Hey, I’m<br />Rishabh <em>Negi.</em></h2>
                 <p>I’m a product designer based in Delhi, India, currently at <strong>Uolo Etech</strong>. I have over three years of experience designing digital products around what people need.</p>
                 <p>I start by talking to users and defining the problem, then explore ideas, build prototypes, and test them. Earlier in my career, I worked as a UI Designer at DMG and a Graphic Designer at Bright Point Infotech.</p>
                 <ul className="skill-list" aria-label="Design disciplines">
@@ -358,7 +382,7 @@ function Portfolio() {
           <div className="wrap contact-inner">
             <div>
               <p className="eyebrow section-kicker"><span>04 //</span> GET IN TOUCH</p>
-              <h2 id="contact-title">Let’s make<br />something <em>good.</em></h2>
+              <h2 className="text-[49px]" id="contact-title">Let’s make<br />something <em>good.</em></h2>
               <p className="contact-intro">I’m open to new projects, design conversations, or just a quick hello.</p>
               <div className="contact-actions">
                 <a href={`mailto:${email}`}>{email} <Icon name="diagonal" /></a>
