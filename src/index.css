@@ -1,6 +1,30 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 
+@font-face {
+  font-family: 'IBM Plex Mono:Medium';
+  src: url('https://static.figma.com/font/IBMPlexMono-Medium_3') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Grotesk:Bold';
+  src: url('https://static.figma.com/font/SpaceGrotesk_wght__1') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Grotesk:Regular';
+  src: url('https://static.figma.com/font/SpaceGrotesk_wght__1') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 @layer base {
   :root {
     --paper: #f8f7f2;
@@ -287,14 +311,11 @@
   overflow: hidden;
   background: #c7b9eb;
 }
-.project-card--iecho-feature .project-image { aspect-ratio: 1300 / 856; background: #171717; }
 .project-card--indigo .project-image { background: #accdff; }
 .project-card--visual .project-image { background: #262623; }
 .project-image > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .project-image > :is(img, .didi-cover) { transition: transform 500ms cubic-bezier(0.2, 0.65, 0.3, 1); }
 .project-card:hover .project-image > :is(img, .didi-cover) { transform: scale(1.035); }
-.project-card--iecho-feature .project-image > img { object-fit: contain; }
-.project-card--iecho-feature:hover .project-image > img { transform: none; }
 .project-info { display: grid; grid-template-rows: auto 1fr auto; gap: clamp(22px, 3vw, 46px); min-width: 0; padding: clamp(24px, 4.1vw, 60px); }
 .project-topline { display: flex; gap: 11px; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--project-rule); color: var(--project-accent); }
 .project-index { flex: 0 0 auto; }
@@ -320,11 +341,36 @@
   border-radius: 50%;
   transition: color 180ms ease, background 180ms ease, transform 150ms ease-out;
 }
-.project-arrow svg { transition: translate 180ms ease-out; }
+.project-arrow :is(svg, img) { transition: translate 180ms ease-out; }
 .project-open::after { content: ''; position: absolute; z-index: 1; inset: 0; }
 .project-card:hover { border-color: var(--project-accent); }
 .project-card:hover .project-arrow, .project-open:focus-visible .project-arrow { background: var(--project-accent); color: white; }
+.project-card:hover .project-arrow img, .project-open:focus-visible .project-arrow img { filter: brightness(0) invert(1); }
 .project-card:has(.project-open:focus-visible) { outline: 2px solid var(--project-accent); outline-offset: 5px; }
+
+.project-card--iecho-feature .project-image { aspect-ratio: 650 / 513; background: #171717; }
+/* Match the Figma cover crop without stretching the artwork. */
+.project-card--iecho-feature .project-image > img { object-position: 18.75% center; }
+.project-card--iecho-feature:hover .project-image > img { transform: none; }
+.project-card--iecho-feature .project-info { gap: 38.4px; padding: clamp(24px, 10.5%, 52.48px); }
+.project-card--iecho-feature .project-topline {
+  font: 500 11.2px / 16.8px 'IBM Plex Mono:Medium', var(--mono);
+  letter-spacing: 0.616px;
+}
+.project-card--iecho-feature h3 {
+  max-width: 395.047px;
+  font: 700 58.24px / 56.493px 'Space Grotesk:Bold', var(--display);
+  letter-spacing: -4.4845px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.project-card--iecho-feature .project-description {
+  max-width: 379px;
+  font: 400 17.92px / 26.88px 'Space Grotesk:Regular', var(--display);
+}
+.project-card--iecho-feature .project-open {
+  font: 700 14.56px / 21.84px 'Space Grotesk:Bold', var(--display);
+}
 
 .about-section { padding-block: clamp(84px, 10vw, 148px); border-top: 1px solid var(--line); background: #efeee7; }
 .about-grid { display: grid; grid-template-columns: 0.84fr 1.16fr; align-items: center; gap: clamp(36px, 9vw, 140px); }
@@ -555,6 +601,13 @@
 .didi-stage figcaption li img { flex: none; align-self: start; margin-top: 2px; }
 .didi-final > div { grid-template-columns: repeat(2, minmax(0, 155px)); justify-content: center; gap: clamp(12px, 3vw, 40px); }
 
+@media (max-width: 1050px) {
+  .project-card--iecho-feature { grid-template-columns: minmax(0, 1fr); }
+  .project-card--iecho-feature .project-image { min-height: 0; aspect-ratio: 1440 / 1046; }
+  .project-card--iecho-feature .project-image > img { object-fit: contain; }
+  .project-card--iecho-feature .project-info { gap: clamp(22px, 4.5vw, 38.4px); padding: clamp(20px, 4.2vw, 52.48px); }
+}
+
 @media (max-width: 940px) {
   .hero { gap: 29px; }
   .hero h1 { font-size: clamp(3.55rem, 8.1vw, 5.3rem); }
@@ -636,7 +689,7 @@
   [data-reveal]:focus-within { opacity: 1 !important; translate: none !important; }
 
   .header-action:is(:hover, :focus-visible) svg, .primary-button:is(:hover, :focus-visible) svg { translate: 0 2px; }
-  .project-card:hover .project-arrow svg, .project-open:focus-visible .project-arrow svg { translate: 2px -2px; }
+  .project-card:hover .project-arrow :is(svg, img), .project-open:focus-visible .project-arrow :is(svg, img) { translate: 2px -2px; }
   .case-next:is(:hover, :focus-visible) > svg { translate: 4px 0; }
   .header-action:active, .primary-button:active, .copy-button:active { transform: translateY(1px) scale(0.98); }
   .project-open:active .project-arrow { transform: scale(0.92); }

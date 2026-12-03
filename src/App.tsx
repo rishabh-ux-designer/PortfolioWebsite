@@ -177,7 +177,10 @@ function ProjectCard({ project }: { project: Project }) {
           <p className="project-description">{project.summary}</p>
         </div>
         <a className="project-open" href={projectHref(project)} aria-label={`Read case study: ${project.title}`}>
-          Read case study <span className="project-arrow"><Icon name="diagonal" size={19} /></span>
+          Read case study
+          <span className="project-arrow" aria-hidden="true">
+            {project.id === 'iecho-feature' ? <img src="/assets/c56f1.svg" alt="" /> : <Icon name="diagonal" size={19} />}
+          </span>
         </a>
       </div>
     </article>

@@ -33,7 +33,7 @@ export const projects: Project[] = [
     type: 'IECHO / MOBILE UX',
     title: 'Conversation Platform Feature',
     summary: 'Bringing doctor-to-doctor discussions into iECHO so conversations and learning resources stay in the same place.',
-    cover: { kind: 'image', src: '/work/iecho-conversations.webp', alt: 'A phone displaying the iECHO Conversations feed, with posts, attachments, and a Create button.', width: 1300, height: 856 },
+    cover: { kind: 'image', src: '/assets/c1a11.png', alt: 'ECHO India’s case study cover for the Discussion and Announcement Feature, showing the Conversations feed on a phone.', width: 1440, height: 1046 },
     imageCaption: 'The iECHO Conversations feed on mobile',
     role: 'UX design',
     focus: 'User research, usability testing, UI design',
