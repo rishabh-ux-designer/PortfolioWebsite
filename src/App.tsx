@@ -37,6 +37,49 @@ function PixelFlower({ className }: { className?: string }) {
   )
 }
 
+function AboutCard() {
+  const name = 'Rishabh Negi'
+  const [hovered, setHovered] = useState(false)
+  const [pinned, setPinned] = useState(false)
+  const flipped = hovered || pinned
+
+  function endHover(event: PointerEvent<HTMLButtonElement>) {
+    if (event.pointerType === 'touch') return
+    setHovered(false)
+    setPinned(false)
+  }
+
+  return (
+    <div className="about-card" data-flipped={flipped}>
+      <div className="about-card-turn">
+        <div className="about-card-face about-card-front" aria-hidden="true">
+          <div className="about-card-top"><span>FIELD NOTES</span><span>RN / 01</span></div>
+          <div className="about-card-art"><PixelFlower /></div>
+          <div className="about-card-bottom"><span className="about-card-name">{name}</span><Icon name="diagonal" size={26} /></div>
+        </div>
+        <div className="about-card-face about-card-back" aria-hidden={!flipped}>
+          <img src="/rishabh-negi.webp" alt={`Portrait of ${name}`} width={900} height={900} decoding="async" />
+          {pinned && <span className="about-card-back-label" aria-hidden="true">Back to name</span>}
+        </div>
+      </div>
+      {/* Keep the hover target stationary while the card turns. */}
+      <button
+        type="button"
+        className="about-card-trigger"
+        aria-label={`${name} — profile photo`}
+        aria-pressed={flipped}
+        onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHovered(true) }}
+        onPointerLeave={endHover}
+        onPointerCancel={endHover}
+        onClick={() => { if (!hovered) setPinned((open) => !open) }}
+        onBlur={() => setPinned(false)}
+      >
+        <span aria-hidden="true">{name}</span>
+      </button>
+    </div>
+  )
+}
+
 function HeroArtwork() {
   function moveFlower({ currentTarget, pointerType, clientX, clientY }: PointerEvent<HTMLDivElement>) {
     if (pointerType === 'touch') return
@@ -296,11 +339,7 @@ function Portfolio() {
         <section id="about" className="about-section" aria-labelledby="about-title">
           <div className="wrap">
             <div className="about-grid">
-              <div className="about-card" aria-hidden="true">
-                <div className="about-card-top"><span>FIELD NOTES</span><span>RN / 01</span></div>
-                <div className="about-card-art"><PixelFlower /></div>
-                <div className="about-card-bottom"><span>STAY CURIOUS.<br />MAKE IT CLEAR.</span><Icon name="diagonal" size={26} /></div>
-              </div>
+              <AboutCard />
               <div className="about-copy">
                 <p className="eyebrow section-kicker"><span>02 //</span> ABOUT ME</p>
                 <h2 id="about-title">Hey, I’m<br />Rishabh <em>Negi.</em></h2>
