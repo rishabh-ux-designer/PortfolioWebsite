@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { projects, type Project } from './projects'
 
 const email = 'rrishabnegi567@gmail.com'
@@ -37,9 +37,28 @@ function PixelFlower({ className }: { className?: string }) {
 }
 
 function HeroArtwork() {
+  function moveFlower({ currentTarget, pointerType, clientX, clientY }: PointerEvent<HTMLDivElement>) {
+    if (pointerType === 'touch') return
+
+    const { left, top, width, height } = currentTarget.getBoundingClientRect()
+    if (!width || !height) return
+
+    const x = Math.max(-1, Math.min(1, ((clientX - left) / width) * 2 - 1))
+    const y = Math.max(-1, Math.min(1, ((clientY - top) / height) * 2 - 1))
+    currentTarget.style.setProperty('--flower-x', `${x * 23}px`)
+    currentTarget.style.setProperty('--flower-y', `${y * 16}px`)
+    currentTarget.style.setProperty('--flower-angle', `${-10 + x * 14 - y * 4}deg`)
+  }
+
+  function resetFlower({ currentTarget }: PointerEvent<HTMLDivElement>) {
+    currentTarget.style.removeProperty('--flower-x')
+    currentTarget.style.removeProperty('--flower-y')
+    currentTarget.style.removeProperty('--flower-angle')
+  }
+
   return (
     <figure className="hero-figure" aria-label="A smiling lime-green pixel flower in a cobalt-blue desktop window">
-      <div className="art-window" aria-hidden="true">
+      <div className="art-window" aria-hidden="true" onPointerEnter={moveFlower} onPointerMove={moveFlower} onPointerLeave={resetFlower} onPointerCancel={resetFlower}>
         <div className="window-bar">
           <div className="window-lights"><i /><i /><i /></div>
           <span>human_by_design.exe</span>
@@ -70,7 +89,7 @@ function projectHref(project: Project) {
 
 function ProjectCard({ project }: { project: Project }) {
   return (
-    <article className={`project-card project-card--${project.id}`}>
+    <article className={`project-card project-card--${project.id}`} data-scroll-card>
       <div className="project-image">
         <img src={project.image} alt={project.alt} loading="lazy" width={project.width} height={project.height} />
       </div>
@@ -187,7 +206,7 @@ function Experience() {
       </div>
       <ul className="experience-list">
         {experience.map(({ company, role, period, current }) => (
-          <li className={`experience-entry${current ? ' experience-entry--current' : ''}`} key={company}>
+          <li className={`experience-entry${current ? ' experience-entry--current' : ''}`} key={company} data-scroll-card>
             <p className="eyebrow experience-status">{current ? 'CURRENT ROLE' : 'PREVIOUS ROLE'}</p>
             <h4>{company}</h4>
             <p className="experience-role">{role} · {period}</p>
@@ -200,6 +219,31 @@ function Experience() {
 
 function Portfolio() {
   const [copyStatus, setCopyStatus] = useState('')
+  const mainRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (!mainRef.current || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const cards = [...mainRef.current.querySelectorAll<HTMLElement>('[data-scroll-card]')]
+      .filter((card) => card.getBoundingClientRect().top >= window.innerHeight)
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue
+        target.setAttribute('data-reveal', 'shown')
+        observer.unobserve(target)
+      }
+    }, { rootMargin: '0px 0px -24px 0px' })
+
+    for (const card of cards) {
+      card.setAttribute('data-reveal', 'pending')
+      observer.observe(card)
+    }
+
+    return () => {
+      observer.disconnect()
+      for (const card of cards) card.removeAttribute('data-reveal')
+    }
+  }, [])
 
   async function copyEmail() {
     try {
@@ -211,7 +255,7 @@ function Portfolio() {
   }
 
   return (
-      <main id="main">
+      <main id="main" ref={mainRef}>
         <section className="wrap hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow hero-label"><span className="label-dot" /> UX / PRODUCT DESIGNER <span className="label-divider" /> DELHI, INDIA</p>

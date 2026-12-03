@@ -92,8 +92,10 @@
 .brand-mark > span { color: var(--lime); }
 .brand-name { font-size: 0.97rem; font-weight: 700; letter-spacing: -0.045em; }
 .main-nav { gap: clamp(22px, 3.6vw, 54px); font-size: 0.9rem; font-weight: 500; }
-.main-nav a { padding-block: 8px; }
-.main-nav a:hover { color: var(--blue); }
+.main-nav a { position: relative; padding-block: 8px; }
+.main-nav a::after { content: ''; position: absolute; inset-inline: 0; bottom: 4px; height: 1px; background: currentColor; scale: 0 1; transform-origin: left; transition: scale 170ms ease-out; }
+.main-nav a:is(:hover, :focus-visible) { color: var(--blue); }
+.main-nav a:is(:hover, :focus-visible)::after { scale: 1; }
 
 .header-action {
   gap: 9px;
@@ -104,7 +106,7 @@
   white-space: nowrap;
   font-size: 0.86rem;
   font-weight: 600;
-  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms ease-out;
 }
 
 .header-action:hover { border-color: var(--ink); background: var(--ink); color: var(--paper); }
@@ -157,12 +159,11 @@
   background: var(--blue);
   font-size: 0.91rem;
   font-weight: 600;
-  transition: color 180ms ease, background 180ms ease;
+  transition: color 180ms ease, background 180ms ease, transform 150ms ease-out;
 }
 
 .primary-button:hover { background: transparent; color: var(--blue); }
-.primary-button svg { transition: transform 180ms ease; }
-.primary-button:hover svg { transform: translateY(2px); }
+.primary-button svg, .header-action svg { transition: translate 180ms ease-out; }
 
 .hero-figure { min-width: 0; }
 .art-window {
@@ -228,11 +229,9 @@
   color: var(--lime);
   transform: rotate(-10deg);
   filter: drop-shadow(7px 8px 0 #1a26aa);
-  transition: transform 380ms cubic-bezier(0.2, 0.7, 0.3, 1.4);
 }
 
 .canvas-flower svg { display: block; width: 100%; }
-.art-window:hover .canvas-flower { transform: rotate(4deg) scale(1.045); }
 .art-note {
   display: flex;
   justify-content: space-between;
@@ -315,8 +314,9 @@
   height: 38px;
   border: 1px solid currentColor;
   border-radius: 50%;
-  transition: color 180ms ease, background 180ms ease;
+  transition: color 180ms ease, background 180ms ease, transform 150ms ease-out;
 }
+.project-arrow svg { transition: translate 180ms ease-out; }
 .project-open::after { content: ''; position: absolute; z-index: 1; inset: 0; }
 .project-card:hover { border-color: var(--project-accent); }
 .project-card:hover .project-arrow, .project-open:focus-visible .project-arrow { background: var(--project-accent); color: white; }
@@ -393,7 +393,7 @@
 .contact-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .contact-actions a { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 3px; border-bottom: 1px solid #f8f7f299; font-weight: 600; letter-spacing: -0.025em; overflow-wrap: anywhere; }
 .contact-actions a:hover { color: var(--lime); border-color: var(--lime); }
-.copy-button { display: grid; place-items: center; border: 1px solid #f8f7f280; border-radius: 4px; width: 37px; height: 37px; }
+.copy-button { display: grid; place-items: center; border: 1px solid #f8f7f280; border-radius: 4px; width: 37px; height: 37px; transition: background 180ms ease, color 180ms ease, transform 150ms ease-out; }
 .copy-button:hover { color: var(--blue); background: var(--paper); }
 .copy-status { margin-top: 8px; min-height: 1.35em; color: var(--lime); font-family: var(--mono); font-size: 0.68rem; }
 .contact-stamp {
@@ -455,6 +455,7 @@
 .case-next { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: clamp(18px, 3.1vw, 42px); border: 1px solid var(--blue); border-radius: 9px; color: var(--blue); transition: color 180ms ease, background 180ms ease; }
 .case-next strong { display: block; margin-top: 3px; font-size: clamp(1.55rem, 4vw, 3.7rem); line-height: 1.05; letter-spacing: -0.065em; }
 .case-next:hover { color: white; background: var(--blue); }
+.case-next > svg { transition: translate 180ms ease-out; }
 
 @media (max-width: 940px) {
   .hero { gap: 29px; }
@@ -504,6 +505,44 @@
   .hero-label { font-size: 0.61rem; gap: 6px; }
   .section-head h2, .about-copy h2, .contact-inner h2 { font-size: 3.3rem; }
   .project-info { padding: 20px; }
+}
+
+@keyframes flower-sway {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: 3.5deg; }
+  70% { rotate: -2deg; }
+}
+
+@keyframes card-rise {
+  from { opacity: 0; translate: 0 24px; }
+  to { opacity: 1; translate: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .canvas-flower {
+    transform: translate3d(var(--flower-x, 0px), var(--flower-y, 0px), 0) rotate(var(--flower-angle, -10deg)) scale(var(--flower-scale, 1));
+    transition: transform 150ms cubic-bezier(0.2, 0.75, 0.32, 1);
+  }
+
+  [data-reveal='pending'] { opacity: 0; translate: 0 24px; }
+  [data-reveal='shown'] { animation: card-rise 560ms cubic-bezier(0.18, 0.75, 0.28, 1) backwards; }
+  [data-reveal]:focus-within { opacity: 1 !important; translate: none !important; }
+
+  .header-action:is(:hover, :focus-visible) svg, .primary-button:is(:hover, :focus-visible) svg { translate: 0 2px; }
+  .project-card:hover .project-arrow svg, .project-open:focus-visible .project-arrow svg { translate: 2px -2px; }
+  .case-next:is(:hover, :focus-visible) > svg { translate: 4px 0; }
+  .header-action:active, .primary-button:active, .copy-button:active { transform: translateY(1px) scale(0.98); }
+  .project-open:active .project-arrow { transform: scale(0.92); }
+}
+
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+  .art-window:hover .canvas-flower { --flower-scale: 1.05; }
+  .art-window:hover .canvas-flower svg { animation: flower-sway 2.7s ease-in-out; }
+}
+
+@media (min-width: 561px) and (prefers-reduced-motion: no-preference) {
+  .experience-entry:nth-child(2)[data-reveal] { animation-delay: 65ms; }
+  .experience-entry:nth-child(3)[data-reveal] { animation-delay: 130ms; }
 }
 
 @media (prefers-reduced-motion: reduce) {
