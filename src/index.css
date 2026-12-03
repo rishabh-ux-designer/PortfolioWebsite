@@ -485,7 +485,7 @@
 .case-meta { display: grid; gap: 15px; padding-block: 16px; border-block: 1px solid var(--line); }
 .case-meta dd { margin-top: 3px; font-weight: 600; }
 .case-image > img { width: 100%; max-height: 680px; height: auto; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #ccbff3; }
-.case-image--iecho-feature img { background: #171717; }
+.case-image--iecho-feature > img { max-height: none; background: #171717; }
 .case-image--indigo img { background: #accdff; }
 .case-image--visual img { background: #222; }
 .case-image figcaption { margin-top: 12px; color: var(--muted); }
