@@ -39,18 +39,37 @@ function PixelFlower({ className }: { className?: string }) {
 
 function AboutCard() {
   const name = 'Rishabh Negi'
+  const cardRef = useRef<HTMLDivElement>(null)
+  const [inView, setInView] = useState(false)
   const [hovered, setHovered] = useState(false)
-  const [pinned, setPinned] = useState(false)
-  const flipped = hovered || pinned
+  const [manualFlip, setManualFlip] = useState<boolean | null>(null)
+  const flipped = manualFlip ?? (inView || hovered)
+
+  useEffect(() => {
+    const card = cardRef.current
+    if (!card || !('IntersectionObserver' in window)) return
+
+    const observer = new IntersectionObserver(([entry]) => {
+      // Separate entry and exit thresholds keep the flip steady at the viewport edge.
+      if (entry.intersectionRatio >= 0.5) {
+        setInView(true)
+      } else if (entry.intersectionRatio <= 0.15) {
+        setInView(false)
+        setHovered(false)
+        setManualFlip(null)
+      }
+    }, { threshold: [0.15, 0.5] })
+
+    observer.observe(card)
+    return () => observer.disconnect()
+  }, [])
 
   function endHover(event: PointerEvent<HTMLButtonElement>) {
-    if (event.pointerType === 'touch') return
-    setHovered(false)
-    setPinned(false)
+    if (event.pointerType !== 'touch') setHovered(false)
   }
 
   return (
-    <div className="about-card" data-flipped={flipped}>
+    <div className="about-card" ref={cardRef} data-flipped={flipped}>
       <div className="about-card-turn">
         <div className="about-card-face about-card-front" aria-hidden="true">
           <div className="about-card-top"><span>FIELD NOTES</span><span>RN / 01</span></div>
@@ -59,7 +78,7 @@ function AboutCard() {
         </div>
         <div className="about-card-face about-card-back" aria-hidden={!flipped}>
           <img src="/rishabh-negi.webp" alt={`Portrait of ${name}`} width={900} height={900} decoding="async" />
-          {pinned && <span className="about-card-back-label" aria-hidden="true">Back to name</span>}
+          {(inView || manualFlip === true) && <span className="about-card-back-label" aria-hidden="true">Back to name</span>}
         </div>
       </div>
       {/* Keep the hover target stationary while the card turns. */}
@@ -68,11 +87,15 @@ function AboutCard() {
         className="about-card-trigger"
         aria-label={`${name} — profile photo`}
         aria-pressed={flipped}
-        onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHovered(true) }}
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'touch') return
+          setHovered(true)
+          setManualFlip((current) => current === false ? null : current)
+        }}
         onPointerLeave={endHover}
         onPointerCancel={endHover}
-        onClick={() => { if (!hovered) setPinned((open) => !open) }}
-        onBlur={() => setPinned(false)}
+        onClick={() => setManualFlip(!flipped)}
+        onBlur={() => setManualFlip(null)}
       >
         <span aria-hidden="true">{name}</span>
       </button>
