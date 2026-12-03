@@ -168,7 +168,7 @@ function ProjectCard({ project }: { project: Project }) {
       <div className="project-image">
         <ProjectArtwork cover={project.cover} lazy />
       </div>
-      <div className="project-info">
+      <div className="project-info bg-[rgb(255,_255,_255)]">
         <div className="project-topline eyebrow">
           <span className="project-index">{project.number} /</span>
           <span>{project.type}</span>
@@ -342,7 +342,7 @@ function Portfolio() {
         <section className="wrap hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow hero-label"><span className="label-dot" /> UX / PRODUCT DESIGNER <span className="label-divider" /> DELHI, INDIA</p>
-            <h1 className="text-[70px]" id="hero-title">Design that<br />feels <em>human.</em></h1>
+            <h1 className="text-[64px]" id="hero-title">Design that<br />feels <em>human.</em></h1>
             <p className="hero-intro">Hey, I’m Rishabh. I’m a product designer who looks at how people use things, where they get stuck, and what would make the experience easier.</p>
             <div className="hero-actions">
               <a className="primary-button" href="#work">Explore my work <Icon name="down" size={17} /></a>
@@ -355,7 +355,7 @@ function Portfolio() {
           <div className="section-head">
             <div>
               <p className="eyebrow section-kicker"><span>01 //</span> THE PORTFOLIO</p>
-              <h2 className="text-[50px]" id="work-title">Selected <em>work.</em></h2>
+              <h2 className="text-[64px]" id="work-title">Selected <em>work.</em></h2>
             </div>
             <p>A few projects, from bringing doctors’ discussions into iECHO to helping households book reliable domestic help.</p>
           </div>
