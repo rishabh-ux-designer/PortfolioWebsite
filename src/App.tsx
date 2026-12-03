@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import AiDidiMedia from './AiDidiMedia'
+import UoloCover from './UoloCover'
 import { projects, type Project } from './projects'
 
 const email = 'rrishabnegi567@gmail.com'
@@ -156,7 +157,7 @@ function projectHref(project: Project) {
 }
 
 function ProjectArtwork({ cover, lazy }: { cover: Project['cover']; lazy?: boolean }) {
-  if (cover.kind === 'didi') return <AiDidiMedia slot="cover" alt={cover.alt} lazy={lazy} />
+  if (cover.kind !== 'image') return <UoloCover variant={cover.kind} alt={cover.alt} lazy={lazy} />
 
   return <img src={cover.src} alt={cover.alt} loading={lazy ? 'lazy' : undefined} width={cover.width} height={cover.height} />
 }

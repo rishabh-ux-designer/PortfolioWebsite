@@ -3,14 +3,6 @@ import type { Project } from './projects'
 const assetPathPrefix = '/assets'
 const asset = (name: string) => `${assetPathPrefix}/${name}`
 
-const coverColumns = [
-  ['77afc.png', 'fa0ec.png', -110, 295.28],
-  ['50844.png', '77afc.png', 38.73, 444.01],
-  ['55383.png', 'f9fc0.png', -110, 295.28],
-  ['7cef6.png', '55383.png', 38.73, 444.01],
-  ['25c9d.png', 'ca5d5.png', -80.25, 325.28],
-] as const
-
 const audiences = [
   {
     label: 'Kids & students',
@@ -63,28 +55,7 @@ const iterations = [
   },
 ]
 
-export default function AiDidiMedia({ slot, alt, lazy }: { slot: 'cover' | keyof Project['study']; alt?: string; lazy?: boolean }) {
-  if (slot === 'cover') {
-    return (
-      <div className="didi-cover" role="img" aria-label={alt}>
-        {coverColumns.flatMap(([first, second, firstTop, secondTop], column) =>
-          [first, second].map((file, row) => (
-            <img
-              key={`${column}-${row}`}
-              src={asset(file)}
-              alt=""
-              loading={lazy ? 'lazy' : undefined}
-              style={{
-                left: `${((45 + 202.64 * column) / 1074) * 100}%`,
-                top: `${((row === 0 ? firstTop : secondTop) / 577.52) * 100}%`,
-              }}
-            />
-          )),
-        )}
-      </div>
-    )
-  }
-
+export default function AiDidiMedia({ slot }: { slot: keyof Project['study'] }) {
   if (slot === 'audience') {
     return (
       <div className="didi-audience">

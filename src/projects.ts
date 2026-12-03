@@ -6,7 +6,7 @@ export type Project = {
   summary: string
   cover:
     | { kind: 'image'; src: string; alt: string; width: number; height: number }
-    | { kind: 'didi'; alt: string }
+    | { kind: 'didi' | 'nbfc'; alt: string }
   imageCaption?: string
   role: string
   focus: string
@@ -75,52 +75,32 @@ export const projects: Project[] = [
     },
   },
   {
-    id: 'indigo',
+    id: 'nbfc',
     number: '03',
-    type: 'UX REDESIGN / TRAVEL',
-    title: 'IndiGo Boarding',
-    summary: 'A clearer path from trip details to boarding pass, designed for people on the move.',
-    cover: { kind: 'image', src: '/work/indigo.webp', alt: 'Two blue-and-white airline concept screens with trip details and a digital boarding pass.', width: 1280, height: 960 },
-    role: 'UX design',
-    focus: 'Travel journey, digital boarding pass',
+    type: 'PRODUCT DESIGN / FINTECH',
+    title: 'NBFC Document Collection Portal',
+    summary: 'A mobile portal for collecting and reviewing KYC and supporting documents for school financing applications.',
+    cover: { kind: 'nbfc', alt: 'NBFC Document Collection Portal. Three mobile screens show a document upload, the KYC application queue, and a submission summary.' },
+    imageCaption: 'Document upload, KYC review, and submission screens',
+    role: 'Product design',
+    focus: 'Document collection, KYC review, mobile workflows',
     study: {
-      overview: 'This independent redesign concept looks at the transition from checking a flight to showing a boarding pass. It is not an official IndiGo release.',
-      challenge: 'At an airport, a traveler may need to check the gate, find their boarding time, or show a barcode in a matter of seconds. Information that’s easy to read on the couch can be much harder to find in a queue.',
-      approach: 'The trip overview and boarding pass have separate jobs. The overview answers what’s happening next; the pass brings the flight details and scannable code together for the moment someone needs to show it.',
+      overview: 'The portal organizes documents for school financing applications at a non-banking financial company (NBFC). The screens cover three parts of the workflow: finding an application, checking which documents it needs, and reviewing individual uploads.',
+      challenge: 'An application can include documents for the school, the borrower, and a guarantor. The interface needs to show what is missing, what is waiting for review, and what needs to be uploaded again.',
+      approach: 'The application queue separates KYC from verification and supports search by application ID, school name, or UDISE code. Inside an application, a submission checklist groups documents by category and shows how many have been uploaded.',
       decisions: [
-        { title: 'Make time-sensitive details easy to spot', body: 'Give the route, gate, and boarding time predictable positions, with plain labels that work even when the traveler is distracted.' },
-        { title: 'Give the code its own space', body: 'Keep the scannable code away from buttons and secondary details so it’s easy to find when someone hands over their phone.' },
+        { title: 'Show progress at each level', body: 'Application cards show review status, while the submission checklist shows upload counts for each document category.' },
+        { title: 'Flag rejected uploads in place', body: 'Thumbnails show the files already on record, with rejected uploads marked where the user can review or replace them.' },
       ],
-      'next-steps': 'I’d check how quickly travelers can locate the gate and pull up the pass one-handed, then test the pass in bright light and on smaller screens.',
-    },
-  },
-  {
-    id: 'visual',
-    number: '04',
-    type: 'ART DIRECTION / VISUAL DESIGN',
-    title: 'Visual Playground',
-    summary: 'An ongoing collection of experiments in type, color, and composition.',
-    cover: { kind: 'image', src: '/work/visual.webp', alt: 'Illustrative flat lay of experimental graphic prints in lime, cobalt, purple, and orange.', width: 1280, height: 853 },
-    role: 'Visual design',
-    focus: 'Typography, graphic composition, color',
-    study: {
-      overview: 'Visual Playground is a collection of graphic studies in type, shape, and color. It’s a space to try ideas that don’t have to fit into a product interface.',
-      challenge: 'Bold color and large type get attention, but they can also compete for it. The question behind these studies is how to make a composition feel expressive without losing a clear focal point.',
-      approach: 'The studies use a limited palette with cropped geometry, repeating shapes, and changes in type scale. Holding the palette steady makes it easier to see what changes when a shape gets bigger or a layout becomes more open.',
-      decisions: [
-        { title: 'Build around one dominant element', body: 'Give one shape or type treatment the most space. The surrounding forms can add rhythm without asking for equal attention.' },
-        { title: 'Use contrast with restraint', body: 'Place the strongest colors where the eye should land first and leave quiet areas around them.' },
-      ],
-      'next-steps': 'I’d try translating one of these compositions from a poster to a mobile layout to see which parts of the hierarchy still work at a smaller scale.',
     },
   },
   {
     id: 'ai-didi',
-    number: '05',
+    number: '04',
     type: 'PRODUCT DESIGN / EDUCATION',
     title: 'AI Didi',
     summary: 'An always-available learning companion for school students, built around what they’re actually learning in class.',
-    cover: { kind: 'didi', alt: 'A montage of AI Didi screens showing lessons, voice chat, school updates, and personalization settings.' },
+    cover: { kind: 'didi', alt: 'AI Didi, 24/7 Smart Companion & Educator. Two mobile screens show the learning home screen and a voice conversation about school updates.' },
     imageCaption: 'AI Didi screens from the original design',
     role: 'Product Designer',
     focus: 'Product strategy, UI/UX design, end-to-end design',
@@ -138,6 +118,26 @@ export const projects: Project[] = [
         { title: 'Personalization', body: 'Introduced customizable chat backgrounds so children can make the learning space feel like their own.' },
         { title: 'Progress tracking', body: 'Added Continue Learning on the home screen, with lesson completion and the last topic studied, so students can pick up where they left off.' },
       ],
+    },
+  },
+  {
+    id: 'indigo',
+    number: '05',
+    type: 'UX REDESIGN / TRAVEL',
+    title: 'IndiGo Boarding',
+    summary: 'A clearer path from trip details to boarding pass, designed for people on the move.',
+    cover: { kind: 'image', src: '/work/indigo.webp', alt: 'Two blue-and-white airline concept screens with trip details and a digital boarding pass.', width: 1280, height: 960 },
+    role: 'UX design',
+    focus: 'Travel journey, digital boarding pass',
+    study: {
+      overview: 'This independent redesign concept looks at the transition from checking a flight to showing a boarding pass. It is not an official IndiGo release.',
+      challenge: 'At an airport, a traveler may need to check the gate, find their boarding time, or show a barcode in a matter of seconds. Information that’s easy to read on the couch can be much harder to find in a queue.',
+      approach: 'The trip overview and boarding pass have separate jobs. The overview answers what’s happening next; the pass brings the flight details and scannable code together for the moment someone needs to show it.',
+      decisions: [
+        { title: 'Make time-sensitive details easy to spot', body: 'Give the route, gate, and boarding time predictable positions, with plain labels that work even when the traveler is distracted.' },
+        { title: 'Give the code its own space', body: 'Keep the scannable code away from buttons and secondary details so it’s easy to find when someone hands over their phone.' },
+      ],
+      'next-steps': 'I’d check how quickly travelers can locate the gate and pull up the pass one-handed, then test the pass in bright light and on smaller screens.',
     },
   },
 ]
