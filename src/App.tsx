@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import AiDidiMedia from './AiDidiMedia'
 import { projects, type Project } from './projects'
 
 const email = 'rrishabnegi567@gmail.com'
@@ -87,11 +88,17 @@ function projectHref(project: Project) {
   return `?project=${encodeURIComponent(project.id)}`
 }
 
+function ProjectArtwork({ cover, lazy }: { cover: Project['cover']; lazy?: boolean }) {
+  if (cover.kind === 'didi') return <AiDidiMedia slot="cover" alt={cover.alt} lazy={lazy} />
+
+  return <img src={cover.src} alt={cover.alt} loading={lazy ? 'lazy' : undefined} width={cover.width} height={cover.height} />
+}
+
 function ProjectCard({ project }: { project: Project }) {
   return (
     <article className={`project-card project-card--${project.id}`} data-scroll-card>
       <div className="project-image">
-        <img src={project.image} alt={project.alt} loading="lazy" width={project.width} height={project.height} />
+        <ProjectArtwork cover={project.cover} lazy />
       </div>
       <div className="project-info">
         <div className="project-topline eyebrow">
@@ -113,7 +120,11 @@ function ProjectCard({ project }: { project: Project }) {
 const caseSections = [
   { id: 'overview', title: 'Overview' },
   { id: 'challenge', title: 'The challenge' },
+  { id: 'audience', title: 'Who I designed for' },
   { id: 'approach', title: 'The approach' },
+  { id: 'user-flow', title: 'User flow' },
+  { id: 'design-process', title: 'Design process' },
+  { id: 'iterations', title: 'Design iterations' },
   { id: 'decisions', title: 'Design decisions' },
   { id: 'next-steps', title: 'What I’d test next' },
 ] as const
@@ -146,7 +157,7 @@ function CaseStudy({ project }: { project: Project }) {
           </dl>
         </header>
         <figure className={`case-image case-image--${project.id}`}>
-          <img src={project.image} alt={project.alt} width={project.width} height={project.height} />
+          <ProjectArtwork cover={project.cover} />
           <figcaption className="eyebrow"><span>FIG. 01</span> {project.imageCaption ?? 'Illustrative project mockup'}</figcaption>
         </figure>
         <div className="case-detail">
@@ -171,6 +182,7 @@ function CaseStudy({ project }: { project: Project }) {
                       ))}
                     </ul>
                   )}
+                    {project.cover.kind === 'didi' && <AiDidiMedia slot={id} />}
                 </div>
               </section>
             ))}

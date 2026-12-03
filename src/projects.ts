@@ -4,10 +4,9 @@ export type Project = {
   type: string
   title: string
   summary: string
-  image: string
-  alt: string
-  width: number
-  height: number
+  cover:
+    | { kind: 'image'; src: string; alt: string; width: number; height: number }
+    | { kind: 'didi'; alt: string }
   imageCaption?: string
   role: string
   focus: string
@@ -17,7 +16,11 @@ export type Project = {
   study: {
     overview: string
     challenge: string
+    audience?: string
     approach: string
+    'user-flow'?: string
+    'design-process'?: string
+    iterations?: string
     decisions: { title: string; body: string }[]
     'next-steps'?: string
   }
@@ -30,10 +33,7 @@ export const projects: Project[] = [
     type: 'IECHO / MOBILE UX',
     title: 'Conversation Platform Feature',
     summary: 'Bringing doctor-to-doctor discussions into iECHO so conversations and learning resources stay in the same place.',
-    image: '/work/iecho-feature.webp',
-    alt: 'ECHO India’s case study cover, with the Conversations feed displayed on a phone.',
-    width: 1440,
-    height: 1046,
+    cover: { kind: 'image', src: '/work/iecho-feature.webp', alt: 'ECHO India’s case study cover, with the Conversations feed displayed on a phone.', width: 1440, height: 1046 },
     imageCaption: 'Original iECHO discussion and announcement feature cover',
     role: 'UX design',
     focus: 'User research, usability testing, UI design',
@@ -57,10 +57,7 @@ export const projects: Project[] = [
     type: 'PRODUCT DESIGN / MOBILE APP',
     title: 'Help R. App',
     summary: 'A mobile app concept that helps households find and book local domestic helpers for ongoing work.',
-    image: '/work/helpr.webp',
-    alt: 'Two illustrative phone mockups showing a task list and a purple dashboard.',
-    width: 1280,
-    height: 960,
+    cover: { kind: 'image', src: '/work/helpr.webp', alt: 'Two illustrative phone mockups showing a task list and a purple dashboard.', width: 1280, height: 960 },
     imageCaption: 'Portfolio illustration, not a screen from the original case study',
     role: 'UX design',
     focus: 'User research, user flows, UI design',
@@ -83,10 +80,7 @@ export const projects: Project[] = [
     type: 'UX REDESIGN / TRAVEL',
     title: 'IndiGo Boarding',
     summary: 'A clearer path from trip details to boarding pass, designed for people on the move.',
-    image: '/work/indigo.webp',
-    alt: 'Two blue-and-white airline concept screens with trip details and a digital boarding pass.',
-    width: 1280,
-    height: 960,
+    cover: { kind: 'image', src: '/work/indigo.webp', alt: 'Two blue-and-white airline concept screens with trip details and a digital boarding pass.', width: 1280, height: 960 },
     role: 'UX design',
     focus: 'Travel journey, digital boarding pass',
     study: {
@@ -106,10 +100,7 @@ export const projects: Project[] = [
     type: 'ART DIRECTION / VISUAL DESIGN',
     title: 'Visual Playground',
     summary: 'An ongoing collection of experiments in type, color, and composition.',
-    image: '/work/visual.webp',
-    alt: 'Illustrative flat lay of experimental graphic prints in lime, cobalt, purple, and orange.',
-    width: 1280,
-    height: 853,
+    cover: { kind: 'image', src: '/work/visual.webp', alt: 'Illustrative flat lay of experimental graphic prints in lime, cobalt, purple, and orange.', width: 1280, height: 853 },
     role: 'Visual design',
     focus: 'Typography, graphic composition, color',
     study: {
@@ -121,6 +112,32 @@ export const projects: Project[] = [
         { title: 'Use contrast with restraint', body: 'Place the strongest colors where the eye should land first and leave quiet areas around them.' },
       ],
       'next-steps': 'I’d try translating one of these compositions from a poster to a mobile layout to see which parts of the hierarchy still work at a smaller scale.',
+    },
+  },
+  {
+    id: 'ai-didi',
+    number: '05',
+    type: 'PRODUCT DESIGN / EDUCATION',
+    title: 'AI Didi',
+    summary: 'An always-available learning companion for school students, built around what they’re actually learning in class.',
+    cover: { kind: 'didi', alt: 'A montage of AI Didi screens showing lessons, voice chat, school updates, and personalization settings.' },
+    imageCaption: 'AI Didi screens from the original design',
+    role: 'Product Designer',
+    focus: 'Product strategy, UI/UX design, end-to-end design',
+    year: 2026,
+    study: {
+      overview: 'AI Didi is a 24/7 digital tutor and friendly mentor for school students. It connects to school communication and curriculum materials to give students help based on what was taught that day: answers to questions, video explanations for homework, and games aligned with their lessons.',
+      challenge: 'Homework and revision can be difficult without the support students get in class. Generic tutoring tools don’t know what their teacher covered that day. Some children hesitate to ask questions in front of classmates, and teachers or parents may not be available later. Repetitive revision can also make it harder to stay engaged.',
+      audience: 'I designed AI Didi for KG–12 students and their parents. Students need a place to ask questions and practice; parents need to stay up to date with school activity and understand how their child is progressing.',
+      approach: 'I designed a companion that can pick up where the classroom left off. Students can ask Didi a question, revisit a topic with a video explanation, or practice it through a game. The experience uses a friendly tone so students can ask questions at their own pace.',
+      'user-flow': 'Students can enter from the app or a direct link. After sharing their details, they can move on to the main features and choose what they want to do next.',
+      'design-process': 'I started with sketches, worked through two rounds of wireframes, and then developed the final UI.',
+      iterations: 'I refined the interface after testing and feedback from my project manager and CEO. The revisions focused on layout balance, visual hierarchy, and making the conversation experience feel more appropriate for children.',
+      decisions: [
+        { title: 'Accessibility and readability', body: 'Added small, medium, and large text options so learners across KG–12 can choose a comfortable reading size.' },
+        { title: 'Personalization', body: 'Introduced customizable chat backgrounds so children can make the learning space feel like their own.' },
+        { title: 'Progress tracking', body: 'Added Continue Learning on the home screen, with lesson completion and the last topic studied, so students can pick up where they left off.' },
+      ],
     },
   },
 ]
