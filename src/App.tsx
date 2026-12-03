@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { projects, type Project } from './projects'
 
 const email = 'rrishabnegi567@gmail.com'
+const resume = '/Rishabh-Negi-Resume.pdf'
 
 const iconPaths = {
   diagonal: 'M5 19 19 5M7 5h12v12',
   down: 'M12 4v15m-6-6 6 6 6-6',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
   up: 'M12 20V5m-6 6 6-6 6 6',
   right: 'M4 12h15m-6-6 6 6-6 6',
+  left: 'M20 12H5m6-6-6 6 6 6',
   close: 'm6 6 12 12M18 6 6 18',
   copy: 'M8 8h12v12H8zM16 8V4H4v12h4',
   spark: 'M12 3v18M3 12h18M6 6l12 12M18 6 6 18',
@@ -61,7 +64,11 @@ function HeroArtwork() {
   )
 }
 
-function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
+function projectHref(project: Project) {
+  return `?project=${encodeURIComponent(project.id)}`
+}
+
+function ProjectCard({ project }: { project: Project }) {
   return (
     <article className={`project-card project-card--${project.id}`}>
       <div className="project-image">
@@ -74,23 +81,93 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
           <h3>{project.title}</h3>
           <p className="project-description">{project.summary}</p>
         </div>
-        <button className="project-open" onClick={onOpen} aria-label={`View ${project.title} case study`}>
+        <a className="project-open" href={projectHref(project)} aria-label={`View ${project.title} case study`}>
           <Icon name="diagonal" size={23} />
-        </button>
+        </a>
       </div>
     </article>
   )
 }
 
-export default function App() {
-  const [selected, setSelected] = useState<Project | null>(null)
-  const [copyStatus, setCopyStatus] = useState('')
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const hasSelection = selected !== null
+function CaseStudy({ project }: { project: Project }) {
+  const nextProject = projects[(projects.indexOf(project) + 1) % projects.length]
 
   useEffect(() => {
-    if (hasSelection && !dialogRef.current?.open) dialogRef.current?.showModal()
-  }, [hasSelection])
+    document.title = `${project.title} — Rishabh Negi`
+  }, [project.title])
+
+  return (
+    <main id="main" className="case-page">
+      <article className="wrap" aria-labelledby="case-title">
+        <div className="case-bar">
+          <a className="case-back" href="./#work"><Icon name="left" size={17} /> Back to work</a>
+          <span className="eyebrow">CASE STUDY / {project.number}</span>
+        </div>
+        <header className="case-header">
+          <p className="eyebrow">{project.type}</p>
+          <h1 id="case-title">{project.title}</h1>
+          <p>{project.summary}</p>
+        </header>
+        <figure className={`case-image case-image--${project.id}`}>
+          <img src={project.image} alt={project.alt} width={project.width} height={project.height} />
+          <figcaption className="eyebrow">Illustrative project mockup</figcaption>
+        </figure>
+        <div className="case-detail">
+          <dl className="case-meta">
+            <div><dt className="eyebrow">ROLE</dt><dd>{project.role}</dd></div>
+            <div><dt className="eyebrow">FOCUS</dt><dd>{project.focus}</dd></div>
+          </dl>
+          <div>
+            {project.chapters.map((chapter, index) => (
+              <section className="case-chapter" key={chapter.title}>
+                <span className="eyebrow" aria-hidden="true">0{index + 1} /</span>
+                <div><h2>{chapter.title}</h2><p>{chapter.body}</p></div>
+              </section>
+            ))}
+          </div>
+        </div>
+        <a className="case-next" href={projectHref(nextProject)}>
+          <span><span className="eyebrow">NEXT PROJECT / {nextProject.number}</span><strong>{nextProject.title}</strong></span>
+          <Icon name="right" size={29} />
+        </a>
+      </article>
+    </main>
+  )
+}
+
+function Experience() {
+  return (
+    <section id="experience" className="wrap experience-section" aria-labelledby="experience-title">
+      <div className="experience-heading">
+        <p className="eyebrow section-kicker"><span>03 //</span> DESIGN EXPERIENCE</p>
+        <h2 id="experience-title">My <em>experience.</em></h2>
+        <a className="primary-button" href={resume} download>Download résumé <span className="sr-only">(PDF)</span><Icon name="download" size={17} /></a>
+      </div>
+      <div className="experience-list">
+        <article className="experience-entry">
+          <p className="eyebrow experience-status"><span /> CURRENT ROLE</p>
+          <h3>ECHO India</h3>
+          <p><strong>UX Designer</strong> · Designing clear, user-focused digital experiences.</p>
+        </article>
+        <article className="experience-entry">
+          <h3 className="eyebrow experience-label">OTHER TEAMS I’VE WORKED WITH</h3>
+          <ul className="experience-teams">
+            <li>DMG</li>
+            <li>Brightpoint Infotech</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  )
+}
+
+function Portfolio() {
+  const [copyStatus, setCopyStatus] = useState('')
+
+  useEffect(() => {
+    const section = document.getElementById(window.location.hash.slice(1))
+    section?.scrollIntoView({ behavior: 'instant' })
+  }, [])
 
   async function copyEmail() {
     try {
@@ -102,23 +179,6 @@ export default function App() {
   }
 
   return (
-    <div id="top" className="site">
-      <a href="#main" className="skip-link">Skip to content</a>
-      <header className="site-header">
-        <div className="wrap header-inner">
-          <a href="#top" className="brand" aria-label="Rishabh Negi, home">
-            <span className="brand-mark" aria-hidden="true">rn<span>.</span></span>
-            <span className="brand-name">Rishabh Negi</span>
-          </a>
-          <nav className="main-nav" aria-label="Main navigation">
-            <a href="#work">Work</a>
-            <a href="#about">About</a>
-            <a href="#contact">Contact</a>
-          </nav>
-          <a href={`mailto:${email}`} className="header-action">Let’s talk <Icon name="diagonal" size={15} /></a>
-        </div>
-      </header>
-
       <main id="main">
         <section className="wrap hero" aria-labelledby="hero-title">
           <div className="hero-copy">
@@ -152,7 +212,7 @@ export default function App() {
             <p>A few projects, from untangling everyday tasks to making time at the airport a little less stressful.</p>
           </div>
           <div className="project-grid">
-            {projects.map((project) => <ProjectCard key={project.id} project={project} onOpen={() => setSelected(project)} />)}
+            {projects.map((project) => <ProjectCard key={project.id} project={project} />)}
           </div>
         </section>
 
@@ -175,10 +235,12 @@ export default function App() {
           </div>
         </section>
 
+        <Experience />
+
         <section id="contact" className="contact-section" aria-labelledby="contact-title">
           <div className="wrap contact-inner">
             <div>
-              <p className="eyebrow section-kicker"><span>03 //</span> GET IN TOUCH</p>
+              <p className="eyebrow section-kicker"><span>04 //</span> GET IN TOUCH</p>
               <h2 id="contact-title">Let’s make<br />something <em>good.</em></h2>
               <p className="contact-intro">Have a project in mind or just want to say hello? I’d love to hear from you.</p>
               <div className="contact-actions">
@@ -197,53 +259,33 @@ export default function App() {
           </footer>
         </section>
       </main>
+  )
+}
 
-      <dialog
-        ref={dialogRef}
-        className="case-dialog"
-        aria-labelledby="case-title"
-        onClose={() => setSelected(null)}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) dialogRef.current?.close()
-        }}
-      >
-        {selected && (
-          <article className="case-content">
-            <div className="case-bar">
-              <span className="eyebrow">FIELD NOTES / {selected.number}</span>
-              <button className="case-close" aria-label="Close case study" onClick={() => dialogRef.current?.close()}><Icon name="close" size={22} /></button>
-            </div>
-            <div className="case-header">
-              <p className="eyebrow">{selected.type}</p>
-              <h2 id="case-title">{selected.title}</h2>
-              <p>{selected.summary}</p>
-            </div>
-            <figure className={`case-image case-image--${selected.id}`}>
-              <img src={selected.image} alt={selected.alt} width={selected.width} height={selected.height} />
-              <figcaption className="eyebrow">Illustrative project mockup</figcaption>
-            </figure>
-            <div className="case-detail">
-              <dl className="case-meta">
-                <div><dt className="eyebrow">ROLE</dt><dd>{selected.role}</dd></div>
-                <div><dt className="eyebrow">FOCUS</dt><dd>{selected.focus}</dd></div>
-              </dl>
-              {selected.chapters.map((chapter, index) => (
-                <div className="case-chapter" key={chapter.title}>
-                  <span className="eyebrow">0{index + 1} /</span>
-                  <div><h3>{chapter.title}</h3><p>{chapter.body}</p></div>
-                </div>
-              ))}
-              <button className="case-next" onClick={() => {
-                setSelected(projects[(projects.indexOf(selected) + 1) % projects.length])
-                if (dialogRef.current) {
-                  dialogRef.current.scrollTop = 0
-                  dialogRef.current.querySelector<HTMLButtonElement>('.case-close')?.focus()
-                }
-              }}>Next project <Icon name="right" /></button>
-            </div>
-          </article>
-        )}
-      </dialog>
+export default function App() {
+  const projectId = new URLSearchParams(window.location.search).get('project')
+  const project = projects.find(({ id }) => id === projectId)
+  const home = project ? './' : ''
+
+  return (
+    <div id="top" className="site">
+      <a href="#main" className="skip-link">Skip to content</a>
+      <header className="site-header">
+        <div className="wrap header-inner">
+          <a href={`${home}#top`} className="brand" aria-label="Rishabh Negi, home">
+            <span className="brand-mark" aria-hidden="true">rn<span>.</span></span>
+            <span className="brand-name">Rishabh Negi</span>
+          </a>
+          <nav className="main-nav" aria-label="Main navigation">
+            <a href={`${home}#work`}>Work</a>
+            <a href={`${home}#about`}>About</a>
+            <a href={`${home}#experience`}>Experience</a>
+            <a href={`${home}#contact`}>Contact</a>
+          </nav>
+          <a href={resume} download className="header-action">Download résumé <span className="sr-only">(PDF)</span><Icon name="download" size={15} /></a>
+        </div>
+      </header>
+      {project ? <CaseStudy project={project} /> : <Portfolio />}
     </div>
   )
 }
