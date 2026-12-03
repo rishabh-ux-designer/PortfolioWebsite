@@ -224,7 +224,7 @@ function CaseStudy({ project }: { project: Project }) {
           </dl>
         </header>
         <figure className={`case-image case-image--${project.id}`}>
-          <ProjectArtwork cover={project.caseCover ?? project.cover} />
+          <ProjectArtwork cover={project.cover} />
           <figcaption className="eyebrow"><span>FIG. 01</span> {project.imageCaption ?? 'Illustrative project mockup'}</figcaption>
         </figure>
         <div className="case-detail">

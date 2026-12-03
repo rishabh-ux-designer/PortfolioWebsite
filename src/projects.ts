@@ -1,15 +1,12 @@
-type ProjectCover =
-  | { kind: 'image'; src: string; alt: string; width: number; height: number }
-  | { kind: 'didi'; alt: string }
-
 export type Project = {
   id: string
   number: string
   type: string
   title: string
   summary: string
-  cover: ProjectCover
-  caseCover?: ProjectCover
+  cover:
+    | { kind: 'image'; src: string; alt: string; width: number; height: number }
+    | { kind: 'didi'; alt: string }
   imageCaption?: string
   role: string
   focus: string
@@ -36,8 +33,7 @@ export const projects: Project[] = [
     type: 'IECHO / MOBILE UX',
     title: 'Conversation Platform Feature',
     summary: 'Bringing doctor-to-doctor discussions into iECHO so conversations and learning resources stay in the same place.',
-    cover: { kind: 'image', src: '/work/iecho-feature.webp', alt: 'ECHO India’s case study cover, with the Conversations feed displayed on a phone.', width: 1440, height: 1046 },
-    caseCover: { kind: 'image', src: '/work/iecho-conversations.webp', alt: 'A phone displaying the iECHO Conversations feed, with posts, attachments, and a Create button.', width: 1300, height: 856 },
+    cover: { kind: 'image', src: '/work/iecho-conversations.webp', alt: 'A phone displaying the iECHO Conversations feed, with posts, attachments, and a Create button.', width: 1300, height: 856 },
     imageCaption: 'The iECHO Conversations feed on mobile',
     role: 'UX design',
     focus: 'User research, usability testing, UI design',
