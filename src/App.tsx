@@ -170,9 +170,9 @@ function CaseStudy({ project }: { project: Project }) {
 }
 
 const experience = [
-  { company: 'ECHO India', role: 'UX Designer' },
-  { company: 'DMG' },
-  { company: 'Brightpoint Infotech' },
+  { company: 'Uolo Etech', role: 'Product Designer', period: 'Sep 2025 – Present', current: true },
+  { company: 'W3villa Tech', role: 'Junior UI/UX Designer', period: 'Mar 2025 – Sep 2025' },
+  { company: 'ECHO India', role: 'UX Designer', period: 'Aug 2024 – Mar 2025' },
 ]
 
 function Experience() {
@@ -186,11 +186,11 @@ function Experience() {
         <a className="primary-button" href={resume} download>Download résumé <span className="sr-only">(PDF)</span><Icon name="download" size={17} /></a>
       </div>
       <ul className="experience-list">
-        {experience.map(({ company, role }) => (
-          <li className={`experience-entry${role ? ' experience-entry--current' : ''}`} key={company}>
-            <p className="eyebrow experience-status">{role ? 'CURRENT ROLE' : 'PAST COLLABORATION'}</p>
+        {experience.map(({ company, role, period, current }) => (
+          <li className={`experience-entry${current ? ' experience-entry--current' : ''}`} key={company}>
+            <p className="eyebrow experience-status">{current ? 'CURRENT ROLE' : 'PREVIOUS ROLE'}</p>
             <h4>{company}</h4>
-            {role && <p className="experience-role">{role}</p>}
+            <p className="experience-role">{role} · {period}</p>
           </li>
         ))}
       </ul>
@@ -214,9 +214,9 @@ function Portfolio() {
       <main id="main">
         <section className="wrap hero" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="eyebrow hero-label"><span className="label-dot" /> UX / UI DESIGNER <span className="label-divider" /> BASED IN INDIA</p>
+            <p className="eyebrow hero-label"><span className="label-dot" /> UX / PRODUCT DESIGNER <span className="label-divider" /> DELHI, INDIA</p>
             <h1 id="hero-title">Design that<br />feels <em>human.</em></h1>
-            <p className="hero-intro">Hey, I’m Rishabh. I design digital experiences that make everyday things a little easier, clearer, and more meaningful.</p>
+            <p className="hero-intro">Hey, I’m Rishabh. I’m a product designer who looks at how people use things, where they get stuck, and what would make the experience easier.</p>
             <div className="hero-actions">
               <a className="primary-button" href="#work">Explore my work <Icon name="down" size={17} /></a>
             </div>
@@ -230,7 +230,7 @@ function Portfolio() {
               <p className="eyebrow section-kicker"><span>01 //</span> THE PORTFOLIO</p>
               <h2 id="work-title">Selected <em>work.</em></h2>
             </div>
-            <p>A few projects, from untangling everyday tasks to making time at the airport a little less stressful.</p>
+            <p>A few projects, from bringing doctors’ discussions into iECHO to helping households book reliable domestic help.</p>
           </div>
           <div className="project-list">
             {projects.map((project) => <ProjectCard key={project.id} project={project} />)}
@@ -248,10 +248,10 @@ function Portfolio() {
               <div className="about-copy">
                 <p className="eyebrow section-kicker"><span>02 //</span> ABOUT ME</p>
                 <h2 id="about-title">Hey, I’m<br />Rishabh <em>Negi.</em></h2>
-                <p>I’m a UX designer based in India, currently designing at <strong>ECHO India</strong>. I’m drawn to the messy space between what a product does and what someone actually needs from it.</p>
-                <p>I like making complicated things feel simple without sanding away their personality. That means asking better questions, prototyping early, and paying attention to the little details that make an interface feel considered.</p>
+                <p>I’m a product designer based in Delhi, India, currently at <strong>Uolo Etech</strong>. I have over three years of experience designing digital products around what people need.</p>
+                <p>I start by talking to users and defining the problem, then explore ideas, build prototypes, and test them. Earlier in my career, I worked as a UI Designer at DMG and a Graphic Designer at Bright Point Infotech.</p>
                 <ul className="skill-list" aria-label="Design disciplines">
-                  {['Product design', 'User experience', 'Prototyping', 'Visual design'].map((skill) => <li key={skill}>{skill}</li>)}
+                  {['User research', 'Wireframing', 'Prototyping', 'Usability testing'].map((skill) => <li key={skill}>{skill}</li>)}
                 </ul>
               </div>
             </div>
@@ -264,7 +264,7 @@ function Portfolio() {
             <div>
               <p className="eyebrow section-kicker"><span>04 //</span> GET IN TOUCH</p>
               <h2 id="contact-title">Let’s make<br />something <em>good.</em></h2>
-              <p className="contact-intro">Have a project in mind or just want to say hello? I’d love to hear from you.</p>
+              <p className="contact-intro">I’m open to new projects, design conversations, or just a quick hello.</p>
               <div className="contact-actions">
                 <a href={`mailto:${email}`}>{email} <Icon name="diagonal" /></a>
                 <button className="copy-button" type="button" onClick={copyEmail} aria-label="Copy email address" title="Copy email address"><Icon name="copy" size={17} /></button>
