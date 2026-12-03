@@ -10,7 +10,13 @@ export type Project = {
   height: number
   role: string
   focus: string
-  chapters: { title: string; body: string }[]
+  study: {
+    overview: string
+    challenge: string
+    approach: string
+    decisions: { title: string; body: string }[]
+    'next-steps': string
+  }
 }
 
 export const projects: Project[] = [
@@ -26,11 +32,16 @@ export const projects: Project[] = [
     height: 960,
     role: 'UX design',
     focus: 'Task organization, mobile interface',
-    chapters: [
-      { title: 'The challenge', body: 'To-do lists can easily turn into another thing to manage. Helpr is built around a simple question: how can someone capture a task, see what matters today, and get back to what they were doing?' },
-      { title: 'The approach', body: 'The concept separates quick capture from planning. A focused task list helps people scan what’s due, while a dashboard offers a broader view without forcing every detail into the same screen.' },
-      { title: 'The design details', body: 'Readable labels, distinct completion controls, and a consistent use of color make the app easier to scan. The visual tone stays light and encouraging without making basic actions feel like a game.' },
-    ],
+    study: {
+      overview: 'Helpr is a mobile app concept for keeping errands and everyday tasks in one place. The design focuses on two moments: getting a task out of your head quickly and deciding what to do when you return to the list.',
+      challenge: 'To-do lists can easily turn into another thing to manage. How can someone capture a task, see what matters today, and get back to what they were doing without having to organize everything first?',
+      approach: 'The concept separates quick capture from planning. A focused task list helps people scan what’s due, while a dashboard offers a broader view without forcing every detail into the same screen.',
+      decisions: [
+        { title: 'Give the list one job', body: 'Put the task name and its completion control first, so the list is useful before someone needs to look at categories or open a detail view.' },
+        { title: 'Use color as a cue, not a label', body: 'Use purple to group related controls and states, with readable text to communicate what each state actually means.' },
+      ],
+      'next-steps': 'I’d test whether someone can add a task without stopping to categorize it, then reopen the app later and quickly tell what’s still due.',
+    },
   },
   {
     id: 'indigo',
@@ -44,11 +55,16 @@ export const projects: Project[] = [
     height: 960,
     role: 'UX design',
     focus: 'Travel journey, digital boarding pass',
-    chapters: [
-      { title: 'The challenge', body: 'At an airport, a traveler may need to check the gate, find their boarding time, or show a barcode in a matter of seconds. Information that’s easy to read on the couch can be much harder to find in a queue.' },
-      { title: 'The approach', body: 'The redesign gives trip planning and boarding separate jobs. The trip overview answers what’s happening next; the boarding pass puts the essentials and scannable code together on one screen.' },
-      { title: 'The design details', body: 'Prominent airport codes, clear labels for the gate and seat, and a quiet area around the barcode give each piece of information room to stand out. This is a redesign concept, not an official IndiGo release.' },
-    ],
+    study: {
+      overview: 'This independent redesign concept looks at the transition from checking a flight to showing a boarding pass. It is not an official IndiGo release.',
+      challenge: 'At an airport, a traveler may need to check the gate, find their boarding time, or show a barcode in a matter of seconds. Information that’s easy to read on the couch can be much harder to find in a queue.',
+      approach: 'The trip overview and boarding pass have separate jobs. The overview answers what’s happening next; the pass brings the flight details and scannable code together for the moment someone needs to show it.',
+      decisions: [
+        { title: 'Make time-sensitive details easy to spot', body: 'Give the route, gate, and boarding time predictable positions, with plain labels that work even when the traveler is distracted.' },
+        { title: 'Give the code its own space', body: 'Keep the scannable code away from buttons and secondary details so it’s easy to find when someone hands over their phone.' },
+      ],
+      'next-steps': 'I’d check how quickly travelers can locate the gate and pull up the pass one-handed, then test the pass in bright light and on smaller screens.',
+    },
   },
   {
     id: 'visual',
@@ -62,10 +78,15 @@ export const projects: Project[] = [
     height: 853,
     role: 'Visual design',
     focus: 'Typography, graphic composition, color',
-    chapters: [
-      { title: 'The idea', body: 'This collection makes room for a different kind of design work: exploring what a strong graphic idea can do without the constraints of a product interface.' },
-      { title: 'The exploration', body: 'The studies play with large type, cropped geometry, repeating shapes, and a handful of loud colors. Working with a tight palette makes it easier to see how changes in scale and rhythm affect the composition.' },
-      { title: 'What I bring back to product work', body: 'A clear focal point and an expressive visual style don’t have to compete. Experiments like these are a way to practice building hierarchy while keeping a piece memorable.' },
-    ],
+    study: {
+      overview: 'Visual Playground is a collection of graphic studies in type, shape, and color. It’s a space to try ideas that don’t have to fit into a product interface.',
+      challenge: 'Bold color and large type get attention, but they can also compete for it. The question behind these studies is how to make a composition feel expressive without losing a clear focal point.',
+      approach: 'The studies use a limited palette with cropped geometry, repeating shapes, and changes in type scale. Holding the palette steady makes it easier to see what changes when a shape gets bigger or a layout becomes more open.',
+      decisions: [
+        { title: 'Build around one dominant element', body: 'Give one shape or type treatment the most space. The surrounding forms can add rhythm without asking for equal attention.' },
+        { title: 'Use contrast with restraint', body: 'Place the strongest colors where the eye should land first and leave quiet areas around them.' },
+      ],
+      'next-steps': 'I’d try translating one of these compositions from a poster to a mobile layout to see which parts of the hierarchy still work at a smaller scale.',
+    },
   },
 ]

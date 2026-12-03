@@ -73,28 +73,34 @@ function ProjectCard({ project }: { project: Project }) {
     <article className={`project-card project-card--${project.id}`}>
       <div className="project-image">
         <img src={project.image} alt={project.alt} loading="lazy" width={project.width} height={project.height} />
-        <span className="project-index">/ {project.number}</span>
       </div>
       <div className="project-info">
+        <div className="project-topline eyebrow">
+          <span className="project-index">{project.number} /</span>
+          <span>{project.type}</span>
+        </div>
         <div className="project-copy">
-          <p className="eyebrow project-type">{project.type}</p>
           <h3>{project.title}</h3>
           <p className="project-description">{project.summary}</p>
         </div>
-        <a className="project-open" href={projectHref(project)} aria-label={`View ${project.title} case study`}>
-          <Icon name="diagonal" size={23} />
+        <a className="project-open" href={projectHref(project)} aria-label={`Read case study: ${project.title}`}>
+          Read case study <span className="project-arrow"><Icon name="diagonal" size={19} /></span>
         </a>
       </div>
     </article>
   )
 }
 
+const caseSections = [
+  { id: 'overview', title: 'Overview' },
+  { id: 'challenge', title: 'The challenge' },
+  { id: 'approach', title: 'The approach' },
+  { id: 'decisions', title: 'Design decisions' },
+  { id: 'next-steps', title: 'What I’d test next' },
+] as const
+
 function CaseStudy({ project }: { project: Project }) {
   const nextProject = projects[(projects.indexOf(project) + 1) % projects.length]
-
-  useEffect(() => {
-    document.title = `${project.title} — Rishabh Negi`
-  }, [project.title])
 
   return (
     <main id="main" className="case-page">
@@ -104,26 +110,48 @@ function CaseStudy({ project }: { project: Project }) {
           <span className="eyebrow">CASE STUDY / {project.number}</span>
         </div>
         <header className="case-header">
-          <p className="eyebrow">{project.type}</p>
-          <h1 id="case-title">{project.title}</h1>
-          <p>{project.summary}</p>
-        </header>
-        <figure className={`case-image case-image--${project.id}`}>
-          <img src={project.image} alt={project.alt} width={project.width} height={project.height} />
-          <figcaption className="eyebrow">Illustrative project mockup</figcaption>
-        </figure>
-        <div className="case-detail">
+          <div className="case-intro">
+            <p className="eyebrow">{project.type}</p>
+            <h1 id="case-title">{project.title}</h1>
+            <p>{project.summary}</p>
+          </div>
           <dl className="case-meta">
             <div><dt className="eyebrow">ROLE</dt><dd>{project.role}</dd></div>
             <div><dt className="eyebrow">FOCUS</dt><dd>{project.focus}</dd></div>
           </dl>
+        </header>
+        <figure className={`case-image case-image--${project.id}`}>
+          <img src={project.image} alt={project.alt} width={project.width} height={project.height} />
+          <figcaption className="eyebrow"><span>FIG. 01</span> Illustrative project mockup</figcaption>
+        </figure>
+        <div className="case-detail">
+          <nav className="case-contents" aria-label="Case study contents">
+            <p className="eyebrow">ON THIS PAGE</p>
+            <ol>
+              {caseSections.map(({ id, title }, index) => (
+                <li key={id}><a href={`#${id}`}><span aria-hidden="true">0{index + 1}</span>{title}</a></li>
+              ))}
+            </ol>
+          </nav>
           <div>
-            {project.chapters.map((chapter, index) => (
-              <section className="case-chapter" key={chapter.title}>
-                <span className="eyebrow" aria-hidden="true">0{index + 1} /</span>
-                <div><h2>{chapter.title}</h2><p>{chapter.body}</p></div>
-              </section>
-            ))}
+            {caseSections.map(({ id, title }, index) => {
+              const content = project.study[id]
+              return (
+                <section className="case-chapter" id={id} key={id} aria-labelledby={`${id}-title`}>
+                  <span className="eyebrow" aria-hidden="true">0{index + 1} /</span>
+                  <div>
+                    <h2 id={`${id}-title`}>{title}</h2>
+                    {typeof content === 'string' ? <p>{content}</p> : (
+                      <ul className="case-decisions">
+                        {content.map((decision) => (
+                          <li key={decision.title}><h3>{decision.title}</h3><p>{decision.body}</p></li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </section>
+              )
+            })}
           </div>
         </div>
         <a className="case-next" href={projectHref(nextProject)}>
@@ -135,39 +163,37 @@ function CaseStudy({ project }: { project: Project }) {
   )
 }
 
+const experience = [
+  { company: 'ECHO India', role: 'UX Designer' },
+  { company: 'DMG' },
+  { company: 'Brightpoint Infotech' },
+]
+
 function Experience() {
   return (
-    <section id="experience" className="wrap experience-section" aria-labelledby="experience-title">
-      <div className="experience-heading">
-        <p className="eyebrow section-kicker"><span>03 //</span> DESIGN EXPERIENCE</p>
-        <h2 id="experience-title">My <em>experience.</em></h2>
+    <section id="experience" className="experience-section" aria-labelledby="experience-title">
+      <div className="section-head experience-heading">
+        <div>
+          <p className="eyebrow section-kicker"><span>03 //</span> TEAMS I’VE WORKED WITH</p>
+          <h3 id="experience-title">My <em>experience.</em></h3>
+        </div>
         <a className="primary-button" href={resume} download>Download résumé <span className="sr-only">(PDF)</span><Icon name="download" size={17} /></a>
       </div>
-      <div className="experience-list">
-        <article className="experience-entry">
-          <p className="eyebrow experience-status"><span /> CURRENT ROLE</p>
-          <h3>ECHO India</h3>
-          <p><strong>UX Designer</strong> · Designing clear, user-focused digital experiences.</p>
-        </article>
-        <article className="experience-entry">
-          <h3 className="eyebrow experience-label">OTHER TEAMS I’VE WORKED WITH</h3>
-          <ul className="experience-teams">
-            <li>DMG</li>
-            <li>Brightpoint Infotech</li>
-          </ul>
-        </article>
-      </div>
+      <ul className="experience-list">
+        {experience.map(({ company, role }) => (
+          <li className={`experience-entry${role ? ' experience-entry--current' : ''}`} key={company}>
+            <p className="eyebrow experience-status">{role ? 'CURRENT ROLE' : 'PAST COLLABORATION'}</p>
+            <h4>{company}</h4>
+            {role && <p className="experience-role">{role}</p>}
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
 
 function Portfolio() {
   const [copyStatus, setCopyStatus] = useState('')
-
-  useEffect(() => {
-    const section = document.getElementById(window.location.hash.slice(1))
-    section?.scrollIntoView({ behavior: 'instant' })
-  }, [])
 
   async function copyEmail() {
     try {
@@ -192,17 +218,6 @@ function Portfolio() {
           <HeroArtwork />
         </section>
 
-        <aside className="collaborators" aria-label="Teams I’ve worked with">
-          <div className="wrap collaborators-inner">
-            <p className="eyebrow">A FEW TEAMS I’VE<br /> WORKED WITH <span aria-hidden="true">↘</span></p>
-            <div className="team-list">
-              <span className="team-echo">ECHO<span>INDIA</span></span>
-              <span className="team-dmg">dmg<span>.</span></span>
-              <span className="team-bright">BRIGHT<span>POINT</span><small>INFOTECH</small></span>
-            </div>
-          </div>
-        </aside>
-
         <section id="work" className="wrap work-section" aria-labelledby="work-title">
           <div className="section-head">
             <div>
@@ -211,31 +226,32 @@ function Portfolio() {
             </div>
             <p>A few projects, from untangling everyday tasks to making time at the airport a little less stressful.</p>
           </div>
-          <div className="project-grid">
+          <div className="project-list">
             {projects.map((project) => <ProjectCard key={project.id} project={project} />)}
           </div>
         </section>
 
         <section id="about" className="about-section" aria-labelledby="about-title">
-          <div className="wrap about-grid">
-            <div className="about-card" aria-hidden="true">
-              <div className="about-card-top"><span>FIELD NOTES</span><span>RN / 01</span></div>
-              <div className="about-card-art"><PixelFlower /></div>
-              <div className="about-card-bottom"><span>STAY CURIOUS.<br />MAKE IT CLEAR.</span><Icon name="diagonal" size={26} /></div>
+          <div className="wrap">
+            <div className="about-grid">
+              <div className="about-card" aria-hidden="true">
+                <div className="about-card-top"><span>FIELD NOTES</span><span>RN / 01</span></div>
+                <div className="about-card-art"><PixelFlower /></div>
+                <div className="about-card-bottom"><span>STAY CURIOUS.<br />MAKE IT CLEAR.</span><Icon name="diagonal" size={26} /></div>
+              </div>
+              <div className="about-copy">
+                <p className="eyebrow section-kicker"><span>02 //</span> ABOUT ME</p>
+                <h2 id="about-title">Hey, I’m<br />Rishabh <em>Negi.</em></h2>
+                <p>I’m a UX designer based in India, currently designing at <strong>ECHO India</strong>. I’m drawn to the messy space between what a product does and what someone actually needs from it.</p>
+                <p>I like making complicated things feel simple without sanding away their personality. That means asking better questions, prototyping early, and paying attention to the little details that make an interface feel considered.</p>
+                <ul className="skill-list" aria-label="Design disciplines">
+                  {['Product design', 'User experience', 'Prototyping', 'Visual design'].map((skill) => <li key={skill}>{skill}</li>)}
+                </ul>
+              </div>
             </div>
-            <div className="about-copy">
-              <p className="eyebrow section-kicker"><span>02 //</span> ABOUT ME</p>
-              <h2 id="about-title">Hey, I’m<br />Rishabh <em>Negi.</em></h2>
-              <p>I’m a UX designer based in India, currently designing at <strong>ECHO India</strong>. I’m drawn to the messy space between what a product does and what someone actually needs from it.</p>
-              <p>I like making complicated things feel simple without sanding away their personality. That means asking better questions, prototyping early, and paying attention to the little details that make an interface feel considered.</p>
-              <ul className="skill-list" aria-label="Design disciplines">
-                {['Product design', 'User experience', 'Prototyping', 'Visual design'].map((skill) => <li key={skill}>{skill}</li>)}
-              </ul>
-            </div>
+            <Experience />
           </div>
         </section>
-
-        <Experience />
 
         <section id="contact" className="contact-section" aria-labelledby="contact-title">
           <div className="wrap contact-inner">
@@ -266,6 +282,12 @@ export default function App() {
   const projectId = new URLSearchParams(window.location.search).get('project')
   const project = projects.find(({ id }) => id === projectId)
   const home = project ? './' : ''
+
+  useEffect(() => {
+    if (project) document.title = `${project.title} — Rishabh Negi`
+    const section = document.getElementById(window.location.hash.slice(1))
+    section?.scrollIntoView({ behavior: 'instant' })
+  }, [project])
 
   return (
     <div id="top" className="site">
