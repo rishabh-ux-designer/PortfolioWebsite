@@ -101,6 +101,10 @@ const caseSections = [
 
 function CaseStudy({ project }: { project: Project }) {
   const nextProject = projects[(projects.indexOf(project) + 1) % projects.length]
+  const sections = caseSections.flatMap((section) => {
+    const content = project.study[section.id]
+    return content ? [{ ...section, content }] : []
+  })
 
   return (
     <main id="main" className="case-page">
@@ -118,40 +122,42 @@ function CaseStudy({ project }: { project: Project }) {
           <dl className="case-meta">
             <div><dt className="eyebrow">ROLE</dt><dd>{project.role}</dd></div>
             <div><dt className="eyebrow">FOCUS</dt><dd>{project.focus}</dd></div>
+            {project.year && <div><dt className="eyebrow">YEAR</dt><dd>{project.year}</dd></div>}
+            {project.timeframe && <div><dt className="eyebrow">TIMEFRAME</dt><dd>{project.timeframe}</dd></div>}
           </dl>
         </header>
         <figure className={`case-image case-image--${project.id}`}>
           <img src={project.image} alt={project.alt} width={project.width} height={project.height} />
-          <figcaption className="eyebrow"><span>FIG. 01</span> Illustrative project mockup</figcaption>
+          <figcaption className="eyebrow"><span>FIG. 01</span> {project.imageCaption ?? 'Illustrative project mockup'}</figcaption>
         </figure>
         <div className="case-detail">
           <nav className="case-contents" aria-label="Case study contents">
             <p className="eyebrow">ON THIS PAGE</p>
             <ol>
-              {caseSections.map(({ id, title }, index) => (
+              {sections.map(({ id, title }, index) => (
                 <li key={id}><a href={`#${id}`}><span aria-hidden="true">0{index + 1}</span>{title}</a></li>
               ))}
             </ol>
           </nav>
           <div>
-            {caseSections.map(({ id, title }, index) => {
-              const content = project.study[id]
-              return (
-                <section className="case-chapter" id={id} key={id} aria-labelledby={`${id}-title`}>
-                  <span className="eyebrow" aria-hidden="true">0{index + 1} /</span>
-                  <div>
-                    <h2 id={`${id}-title`}>{title}</h2>
-                    {typeof content === 'string' ? <p>{content}</p> : (
-                      <ul className="case-decisions">
-                        {content.map((decision) => (
-                          <li key={decision.title}><h3>{decision.title}</h3><p>{decision.body}</p></li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </section>
-              )
-            })}
+            {sections.map(({ id, title, content }, index) => (
+              <section className="case-chapter" id={id} key={id} aria-labelledby={`${id}-title`}>
+                <span className="eyebrow" aria-hidden="true">0{index + 1} /</span>
+                <div>
+                  <h2 id={`${id}-title`}>{title}</h2>
+                  {typeof content === 'string' ? <p>{content}</p> : (
+                    <ul className="case-decisions">
+                      {content.map((decision) => (
+                        <li key={decision.title}><h3>{decision.title}</h3><p>{decision.body}</p></li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </section>
+            ))}
+            {project.sourceUrl && (
+              <a className="case-source" href={project.sourceUrl}>View the original case study <Icon name="diagonal" size={16} /></a>
+            )}
           </div>
         </div>
         <a className="case-next" href={projectHref(nextProject)}>

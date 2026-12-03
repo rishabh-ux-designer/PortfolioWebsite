@@ -8,21 +8,52 @@ export type Project = {
   alt: string
   width: number
   height: number
+  imageCaption?: string
   role: string
   focus: string
+  year?: number
+  timeframe?: string
+  sourceUrl?: string
   study: {
     overview: string
     challenge: string
     approach: string
     decisions: { title: string; body: string }[]
-    'next-steps': string
+    'next-steps'?: string
   }
 }
 
 export const projects: Project[] = [
   {
-    id: 'helpr',
+    id: 'iecho-feature',
     number: '01',
+    type: 'IECHO / MOBILE UX',
+    title: 'Conversation Platform Feature',
+    summary: 'Bringing doctor-to-doctor discussions into iECHO so conversations and learning resources stay in the same place.',
+    image: '/work/iecho-feature.webp',
+    alt: 'ECHO India’s case study cover, with the Conversations feed displayed on a phone.',
+    width: 1440,
+    height: 1046,
+    imageCaption: 'Original iECHO discussion and announcement feature cover',
+    role: 'UX design',
+    focus: 'User research, usability testing, UI design',
+    year: 2026,
+    timeframe: '1 month',
+    sourceUrl: 'https://rishabux.framer.ai/projects/iecho-feature',
+    study: {
+      overview: 'iECHO is a learning platform where specialists run educational sessions for doctors working in rural and lower-resource settings. Programs bring together multiple sessions so doctors can learn through discussion and case-based learning.',
+      challenge: 'The platform already had a conversation feature, but doctors often created separate WhatsApp groups for each program or session. The in-app feature was difficult and time-consuming to reach, and important discussions ended up separated from the learning materials they referred to.',
+      approach: 'I redesigned the experience around a dedicated Conversations feed. Taking cues from LinkedIn’s familiar feed, the redesign gives doctors a place to browse discussions, create posts, and respond to peers across programs and sessions without leaving iECHO.',
+      decisions: [
+        { title: 'Make conversations easier to find', body: 'Bring discussions to the forefront of the product instead of asking doctors to navigate through several screens to reach them.' },
+        { title: 'Give posting and replying a familiar pattern', body: 'Use a feed to make browsing, posting, and responding feel familiar to people who already use social apps.' },
+        { title: 'Keep discussion and learning together', body: 'Give doctors one in-app place to follow discussions across programs and sessions, rather than relying on separate WhatsApp groups.' },
+      ],
+    },
+  },
+  {
+    id: 'helpr',
+    number: '02',
     type: 'PRODUCT DESIGN / MOBILE APP',
     title: 'Helpr App',
     summary: 'A calmer way to organize daily tasks and see what needs doing next.',
@@ -45,7 +76,7 @@ export const projects: Project[] = [
   },
   {
     id: 'indigo',
-    number: '02',
+    number: '03',
     type: 'UX REDESIGN / TRAVEL',
     title: 'IndiGo Boarding',
     summary: 'A clearer path from trip details to boarding pass, designed for people on the move.',
@@ -68,7 +99,7 @@ export const projects: Project[] = [
   },
   {
     id: 'visual',
-    number: '03',
+    number: '04',
     type: 'ART DIRECTION / VISUAL DESIGN',
     title: 'Visual Playground',
     summary: 'An ongoing collection of experiments in type, color, and composition.',
