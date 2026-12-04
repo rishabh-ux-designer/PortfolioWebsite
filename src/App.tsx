@@ -162,9 +162,9 @@ function ProjectArtwork({ cover, lazy }: { cover: Project['cover']; lazy?: boole
   return <img src={cover.src} alt={cover.alt} loading={lazy ? 'lazy' : undefined} width={cover.width} height={cover.height} />
 }
 
-function ProjectCard({ project }: { project: Project }) {
+function ProjectCard({ project, compact = false }: { project: Project; compact?: boolean }) {
   return (
-    <article className={`project-card project-card--${project.id}`} data-scroll-card>
+    <article className={`project-card project-card--${project.id}`} data-scroll-card={compact ? undefined : true}>
       <div className="project-image">
         <ProjectArtwork cover={project.cover} lazy />
       </div>
@@ -175,7 +175,7 @@ function ProjectCard({ project }: { project: Project }) {
         </div>
         <div className="project-copy">
           <h3>{project.title}</h3>
-          <p className="project-description">{project.summary}</p>
+          {!compact && <p className="project-description">{project.summary}</p>}
         </div>
         <a className="project-open" href={projectHref(project)} aria-label={`Read case study: ${project.title}`}>
           Read case study
@@ -201,7 +201,8 @@ const caseSections = [
 ] as const
 
 function CaseStudy({ project }: { project: Project }) {
-  const nextProject = projects[(projects.indexOf(project) + 1) % projects.length]
+  const relatedProjects = projects.filter(({ id }) => id !== project.id).slice(0, 4)
+  const isDidi = project.cover.kind === 'didi'
   const sections = caseSections.flatMap((section) => {
     const content = project.study[section.id]
     return content ? [{ ...section, content }] : []
@@ -241,32 +242,43 @@ function CaseStudy({ project }: { project: Project }) {
             </ol>
           </nav>
           <div>
-            {sections.map(({ id, title, content }, index) => (
-              <section className="case-chapter" id={id} key={id} aria-labelledby={`${id}-title`}>
-                <span className="eyebrow" aria-hidden="true">0{index + 1} /</span>
-                <div>
-                  <h2 id={`${id}-title`}>{title}</h2>
-                  {typeof content === 'string' ? <p>{content}</p> : (
-                    <ul className="case-decisions">
-                      {content.map((decision) => (
-                        <li key={decision.title}><h3>{decision.title}</h3><p>{decision.body}</p></li>
-                      ))}
-                    </ul>
-                  )}
-                    {project.cover.kind === 'didi' && <AiDidiMedia slot={id} />}
-                </div>
-              </section>
-            ))}
+            {sections.map(({ id, title, content }, index) => {
+              const showDecisionPanel = isDidi && id === 'decisions'
+
+              return (
+                <section className={`case-chapter${showDecisionPanel ? ' case-chapter--didi-decisions' : ''}`} id={id} key={id} aria-labelledby={`${id}-title`}>
+                  <span className="eyebrow" aria-hidden="true">0{index + 1} /</span>
+                  <div>
+                    <h2 id={`${id}-title`}>{showDecisionPanel ? 'Key Design Decisions Based on Feedback' : title}</h2>
+                    {showDecisionPanel ? <AiDidiMedia slot="decisions" decisions={project.study.decisions} /> : (
+                      <>
+                        {typeof content === 'string' ? <p>{content}</p> : (
+                          <ul className="case-decisions">
+                            {content.map(({ title, body }) => (
+                              <li key={title}><h3>{title}</h3><p>{typeof body === 'string' ? body : body.join(' ')}</p></li>
+                            ))}
+                          </ul>
+                        )}
+                        {isDidi && <AiDidiMedia slot={id} />}
+                      </>
+                    )}
+                  </div>
+                </section>
+              )
+            })}
             {project.sourceUrl && (
               <a className="case-source" href={project.sourceUrl}>View the original case study <Icon name="diagonal" size={16} /></a>
             )}
           </div>
         </div>
-        <a className="case-next" href={projectHref(nextProject)}>
-          <span><span className="eyebrow">NEXT PROJECT / {nextProject.number}</span><strong>{nextProject.title}</strong></span>
-          <Icon name="right" size={29} />
-        </a>
       </article>
+      <section className="wrap case-related" aria-labelledby="case-related-title">
+        <p className="eyebrow">MORE WORK</p>
+        <h2 id="case-related-title">Explore more case studies</h2>
+        <div className="case-related-grid">
+          {relatedProjects.map((relatedProject) => <ProjectCard key={relatedProject.id} project={relatedProject} compact />)}
+        </div>
+      </section>
     </main>
   )
 }
@@ -283,7 +295,7 @@ function Experience() {
       <div className="section-head experience-heading">
         <div>
           <p className="eyebrow section-kicker"><span>03 //</span> TEAMS I’VE WORKED WITH</p>
-          <h3 className="text-[50px]" id="experience-title">My <em>experience.</em></h3>
+          <h3 className="text-[60px]" id="experience-title">My <em>experience.</em></h3>
         </div>
         <a className="primary-button" href={resume} download>Download résumé <span className="sr-only">(PDF)</span><Icon name="download" size={17} /></a>
       </div>
@@ -301,7 +313,6 @@ function Experience() {
 }
 
 function Portfolio() {
-  const [copyStatus, setCopyStatus] = useState('')
   const mainRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -328,21 +339,12 @@ function Portfolio() {
     }
   }, [])
 
-  async function copyEmail() {
-    try {
-      await navigator.clipboard.writeText(email)
-      setCopyStatus('Email copied to clipboard.')
-    } catch {
-      setCopyStatus('Couldn’t copy the address. You can select it above.')
-    }
-  }
-
   return (
       <main id="main" ref={mainRef}>
         <section className="wrap hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow hero-label"><span className="label-dot" /> UX / PRODUCT DESIGNER <span className="label-divider" /> DELHI, INDIA</p>
-            <h1 className="text-[64px]" id="hero-title">Design that<br />feels <em>human.</em></h1>
+            <h1 className="text-[60px]" id="hero-title">Design that<br />feels <em>human.</em></h1>
             <p className="hero-intro">Hey, I’m Rishabh. I’m a product designer who looks at how people use things, where they get stuck, and what would make the experience easier.</p>
             <div className="hero-actions">
               <a className="primary-button" href="#work">Explore my work <Icon name="down" size={17} /></a>
@@ -355,7 +357,7 @@ function Portfolio() {
           <div className="section-head">
             <div>
               <p className="eyebrow section-kicker"><span>01 //</span> THE PORTFOLIO</p>
-              <h2 className="text-[64px]" id="work-title">Selected <em>work.</em></h2>
+              <h2 className="text-[60px]" id="work-title">Selected <em>work.</em></h2>
             </div>
             <p>A few projects, from bringing doctors’ discussions into iECHO to helping households book reliable domestic help.</p>
           </div>
@@ -370,7 +372,7 @@ function Portfolio() {
               <AboutCard />
               <div className="about-copy">
                 <p className="eyebrow section-kicker"><span>02 //</span> ABOUT ME</p>
-                <h2 className="text-[50px]" id="about-title">Hey, I’m<br />Rishabh <em>Negi.</em></h2>
+                <h2 className="text-[60px]" id="about-title">Hey, I’m<br />Rishabh <em>Negi.</em></h2>
                 <p>I’m a product designer based in Delhi, India, currently at <strong>Uolo Etech</strong>. I have over three years of experience designing digital products around what people need.</p>
                 <p>I start by talking to users and defining the problem, then explore ideas, build prototypes, and test them. Earlier in my career, I worked as a UI Designer at DMG and a Graphic Designer at Bright Point Infotech.</p>
                 <ul className="skill-list" aria-label="Design disciplines">
@@ -382,28 +384,44 @@ function Portfolio() {
           </div>
         </section>
 
-        <section id="contact" className="contact-section" aria-labelledby="contact-title">
-          <div className="wrap contact-inner">
-            <div>
-              <p className="eyebrow section-kicker"><span>04 //</span> GET IN TOUCH</p>
-              <h2 className="text-[50px]" id="contact-title">Let’s make<br />something <em>good.</em></h2>
-              <p className="contact-intro">I’m open to new projects, design conversations, or just a quick hello.</p>
-              <div className="contact-actions">
-                <a href={`mailto:${email}`}>{email} <Icon name="diagonal" /></a>
-                <button className="copy-button" type="button" onClick={copyEmail} aria-label="Copy email address" title="Copy email address"><Icon name="copy" size={17} /></button>
-              </div>
-              <p className="copy-status" role="status">{copyStatus}</p>
-            </div>
-            <div className="contact-stamp" aria-hidden="true">
-              <span>GOOD DESIGN</span><PixelFlower /><span>GOOD COMPANY</span>
-            </div>
-          </div>
-          <footer className="wrap footer">
-            <span>© {new Date().getFullYear()} Rishabh Negi</span>
-            <a href="#top">Back to top <Icon name="up" size={15} /></a>
-          </footer>
-        </section>
       </main>
+  )
+}
+
+function ContactFooter() {
+  const [copyStatus, setCopyStatus] = useState('')
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(email)
+      setCopyStatus('Email copied to clipboard.')
+    } catch {
+      setCopyStatus('Couldn’t copy the address. You can select it above.')
+    }
+  }
+
+  return (
+    <footer id="contact" className="contact-section" aria-labelledby="contact-title">
+      <div className="wrap contact-inner">
+        <div>
+          <p className="eyebrow section-kicker"><span>04 //</span> GET IN TOUCH</p>
+          <h2 className="text-[60px]" id="contact-title">Let’s make<br />something <em>good.</em></h2>
+          <p className="contact-intro">I’m open to new projects, design conversations, or just a quick hello.</p>
+          <div className="contact-actions">
+            <a href={`mailto:${email}`}>{email} <Icon name="diagonal" /></a>
+            <button className="copy-button" type="button" onClick={copyEmail} aria-label="Copy email address" title="Copy email address"><Icon name="copy" size={17} /></button>
+          </div>
+          <p className="copy-status" role="status">{copyStatus}</p>
+        </div>
+        <div className="contact-stamp" aria-hidden="true">
+          <span>GOOD DESIGN</span><PixelFlower /><span>GOOD COMPANY</span>
+        </div>
+      </div>
+      <div className="wrap footer">
+        <span>© {new Date().getFullYear()} Rishabh Negi</span>
+        <a href="#top">Back to top <Icon name="up" size={15} /></a>
+      </div>
+    </footer>
   )
 }
 
@@ -431,12 +449,13 @@ export default function App() {
             <a href={`${home}#work`}>Work</a>
             <a href={`${home}#about`}>About</a>
             <a href={`${home}#experience`}>Experience</a>
-            <a href={`${home}#contact`}>Contact</a>
+            <a href="#contact">Contact</a>
           </nav>
           <a href={resume} download className="header-action">Download résumé <span className="sr-only">(PDF)</span><Icon name="download" size={15} /></a>
         </div>
       </header>
       {project ? <CaseStudy project={project} /> : <Portfolio />}
+      <ContactFooter />
     </div>
   )
 }

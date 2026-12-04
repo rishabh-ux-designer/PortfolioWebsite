@@ -21,7 +21,7 @@ export type Project = {
     'user-flow'?: string
     'design-process'?: string
     iterations?: string
-    decisions: { title: string; body: string }[]
+    decisions: { title: string; body: string | string[] }[]
     'next-steps'?: string
   }
 }
@@ -114,9 +114,29 @@ export const projects: Project[] = [
       'design-process': 'I started with sketches, worked through two rounds of wireframes, and then developed the final UI.',
       iterations: 'I refined the interface after testing and feedback from my project manager and CEO. The revisions focused on layout balance, visual hierarchy, and making the conversation experience feel more appropriate for children.',
       decisions: [
-        { title: 'Accessibility and readability', body: 'Added small, medium, and large text options so learners across KG–12 can choose a comfortable reading size.' },
-        { title: 'Personalization', body: 'Introduced customizable chat backgrounds so children can make the learning space feel like their own.' },
-        { title: 'Progress tracking', body: 'Added Continue Learning on the home screen, with lesson completion and the last topic studied, so students can pick up where they left off.' },
+        {
+          title: 'Accessibility & Readability',
+          body: [
+            'Added adjustable font sizes (Small, Medium, Large) based on user feedback.',
+            'Improved readability for children across different age groups (KG–12).',
+          ],
+        },
+        {
+          title: 'Personalization',
+          body: [
+            'Introduced customisable chat background themes.',
+            'Allowed students to personalize their learning environment.',
+            'Increased engagement through a fun and child-friendly interface.',
+          ],
+        },
+        {
+          title: 'Progress Tracking',
+          body: [
+            'Added a Continue Learning section on the home screen.',
+            'Displayed lesson completion percentage.',
+            'Displayed the last topic the student studied.',
+          ],
+        },
       ],
     },
   },

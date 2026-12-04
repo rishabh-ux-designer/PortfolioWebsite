@@ -55,7 +55,7 @@ const iterations = [
   },
 ]
 
-export default function AiDidiMedia({ slot }: { slot: keyof Project['study'] }) {
+export default function AiDidiMedia({ slot, decisions }: { slot: keyof Project['study']; decisions?: Project['study']['decisions'] }) {
   if (slot === 'audience') {
     return (
       <div className="didi-audience">
@@ -125,15 +125,28 @@ export default function AiDidiMedia({ slot }: { slot: keyof Project['study'] }) 
     )
   }
 
-  if (slot === 'decisions') {
+  if (slot === 'decisions' && decisions) {
     return (
-      <figure className="didi-final">
-        <div>
-          <img src={asset('f9fc0.png')} alt="Final AI Didi home screen with school updates and learning topics." width={360} height={800} loading="lazy" />
-          <img src={asset('7cef6.png')} alt="Final AI Didi account options with font and background settings." width={360} height={800} loading="lazy" />
+      <div className="didi-decisions">
+        <div className="didi-decisions-panel">
+          <div className="didi-decisions-screens">
+            <img src={asset('f9fc0.png')} alt="AI Didi home screen with school updates and Continue Learning." width={360} height={800} loading="lazy" />
+            <img src={asset('7cef6.png')} alt="AI Didi account panel with font and background settings." width={360} height={800} loading="lazy" />
+          </div>
+          <div className="didi-decisions-notes">
+            {decisions.map(({ title, body }) => (
+              <div className="didi-decision-group" key={title}>
+                <h3>{title}</h3>
+                <ul role="list">
+                  {(typeof body === 'string' ? [body] : body).map((note) => (
+                    <li key={note}><img src={asset('ai-didi-decisions/68072.svg')} alt="" />{note}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
-        <figcaption className="eyebrow">Final home and account screens</figcaption>
-      </figure>
+      </div>
     )
   }
 
