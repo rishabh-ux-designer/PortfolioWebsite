@@ -173,7 +173,7 @@ function ProjectCard({ project, compact = false }: { project: Project; compact?:
           <span>{project.type}</span>
         </div>
         <div className="project-copy">
-          <h3>{project.title}</h3>
+          <h3 className="text-[44px] tracking-[-4.48px] leading-[40px]">{project.title}</h3>
           {!compact && <p className="project-description">{project.summary}</p>}
         </div>
         <a className="project-open" href={projectHref(project)} aria-label={`Read case study: ${project.title}`}>
@@ -352,7 +352,7 @@ function Portfolio() {
         <section id="work" className="wrap work-section" aria-labelledby="work-title">
           <div className="section-head">
             <h2 id="work-title">Selected <em>work.</em></h2>
-            <p>A few projects, from bringing doctors’ discussions into iECHO to helping households book reliable domestic help.</p>
+            <p><strong>Here are some real-world projects I've worked on, where I identified usability problems and improved the overall user experience.</strong></p>
           </div>
           <div className="project-list">
             {projects.map((project) => <ProjectCard key={project.id} project={project} />)}
