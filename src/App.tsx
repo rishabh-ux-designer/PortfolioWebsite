@@ -8,7 +8,6 @@ const resume = '/Rishabh-Negi-Resume.pdf'
 
 const iconPaths = {
   diagonal: 'M5 19 19 5M7 5h12v12',
-  down: 'M12 4v15m-6-6 6 6 6-6',
   download: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
   up: 'M12 20V5m-6 6 6-6 6 6',
   right: 'M4 12h15m-6-6 6 6-6 6',
@@ -293,10 +292,7 @@ function Experience() {
   return (
     <section id="experience" className="experience-section" aria-labelledby="experience-title">
       <div className="section-head experience-heading">
-        <div>
-          <p className="eyebrow section-kicker"><span>03 //</span> TEAMS I’VE WORKED WITH</p>
-          <h3 className="text-[60px]" id="experience-title">My <em>experience.</em></h3>
-        </div>
+        <h3 className="text-[60px]" id="experience-title">My <em>experience.</em></h3>
         <a className="primary-button" href={resume} download>Download résumé <span className="sr-only">(PDF)</span><Icon name="download" size={17} /></a>
       </div>
       <ul className="experience-list">
@@ -344,10 +340,10 @@ function Portfolio() {
         <section className="wrap hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow hero-label"><span className="label-dot" /> UX / PRODUCT DESIGNER <span className="label-divider" /> DELHI, INDIA</p>
-            <h1 className="text-[60px]" id="hero-title">Design that<br />feels <em>human.</em></h1>
+            <h1 id="hero-title">Design that<br />feels <em>human.</em></h1>
             <p className="hero-intro">Hey, I’m Rishabh. I’m a product designer who looks at how people use things, where they get stuck, and what would make the experience easier.</p>
             <div className="hero-actions">
-              <a className="primary-button" href="#work">Explore my work <Icon name="down" size={17} /></a>
+              <a className="primary-button" href={resume} download>Download CV <span className="sr-only">(PDF)</span><Icon name="download" size={17} /></a>
             </div>
           </div>
           <HeroArtwork />
@@ -355,10 +351,7 @@ function Portfolio() {
 
         <section id="work" className="wrap work-section" aria-labelledby="work-title">
           <div className="section-head">
-            <div>
-              <p className="eyebrow section-kicker"><span>01 //</span> THE PORTFOLIO</p>
-              <h2 className="text-[60px]" id="work-title">Selected <em>work.</em></h2>
-            </div>
+            <h2 id="work-title">Selected <em>work.</em></h2>
             <p>A few projects, from bringing doctors’ discussions into iECHO to helping households book reliable domestic help.</p>
           </div>
           <div className="project-list">
@@ -371,8 +364,7 @@ function Portfolio() {
             <div className="about-grid">
               <AboutCard />
               <div className="about-copy">
-                <p className="eyebrow section-kicker"><span>02 //</span> ABOUT ME</p>
-                <h2 className="text-[60px]" id="about-title">Hey, I’m<br />Rishabh <em>Negi.</em></h2>
+                <h2 id="about-title">Hey, I’m<br />Rishabh <em>Negi.</em></h2>
                 <p>I’m a product designer based in Delhi, India, currently at <strong>Uolo Etech</strong>. I have over three years of experience designing digital products around what people need.</p>
                 <p>I start by talking to users and defining the problem, then explore ideas, build prototypes, and test them. Earlier in my career, I worked as a UI Designer at DMG and a Graphic Designer at Bright Point Infotech.</p>
                 <ul className="skill-list" aria-label="Design disciplines">
@@ -405,7 +397,7 @@ function ContactFooter() {
       <div className="wrap contact-inner">
         <div>
           <p className="eyebrow section-kicker"><span>04 //</span> GET IN TOUCH</p>
-          <h2 className="text-[60px]" id="contact-title">Let’s make<br />something <em>good.</em></h2>
+          <h2 id="contact-title">Let’s make<br />something <em>good.</em></h2>
           <p className="contact-intro">I’m open to new projects, design conversations, or just a quick hello.</p>
           <div className="contact-actions">
             <a href={`mailto:${email}`}>{email} <Icon name="diagonal" /></a>
@@ -452,7 +444,7 @@ export default function App() {
       }
 
       header.toggleAttribute('data-scroll-hidden', true)
-      idleTimer = window.setTimeout(revealHeader, 2000)
+      idleTimer = window.setTimeout(revealHeader, 1000)
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true })
