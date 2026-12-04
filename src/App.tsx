@@ -429,6 +429,7 @@ export default function App() {
   const projectId = new URLSearchParams(window.location.search).get('project')
   const project = projects.find(({ id }) => id === projectId)
   const home = project ? './' : ''
+  const headerRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     if (project) document.title = `${project.title} — Rishabh Negi`
@@ -436,10 +437,36 @@ export default function App() {
     section?.scrollIntoView({ behavior: 'instant' })
   }, [project])
 
+  useEffect(() => {
+    const header = headerRef.current
+    if (!header) return
+
+    let idleTimer: number | undefined
+    const revealHeader = () => header.removeAttribute('data-scroll-hidden')
+
+    const handleScroll = () => {
+      window.clearTimeout(idleTimer)
+      if (window.scrollY <= 0) {
+        revealHeader()
+        return
+      }
+
+      header.toggleAttribute('data-scroll-hidden', true)
+      idleTimer = window.setTimeout(revealHeader, 2000)
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      window.clearTimeout(idleTimer)
+      revealHeader()
+    }
+  }, [])
+
   return (
     <div id="top" className="site">
       <a href="#main" className="skip-link">Skip to content</a>
-      <header className="site-header">
+      <header className="site-header" ref={headerRef}>
         <div className="wrap header-inner">
           <a href={`${home}#top`} className="brand" aria-label="Rishabh Negi, home">
             <span className="brand-mark" aria-hidden="true">rn<span>.</span></span>
