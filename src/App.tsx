@@ -352,7 +352,7 @@ function Portfolio() {
         <section id="work" className="wrap work-section" aria-labelledby="work-title">
           <div className="section-head">
             <h2 id="work-title">Selected <em>work.</em></h2>
-            <p><strong>Here are some real-world projects I've worked on, where I identified usability problems and improved the overall user experience.</strong></p>
+            <p>Here are some real-world projects I've worked on, where I identified usability problems and improved the overall user experience.</p>
           </div>
           <div className="project-list">
             {projects.map((project) => <ProjectCard key={project.id} project={project} />)}

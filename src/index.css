@@ -375,6 +375,9 @@
 .project-index { flex: 0 0 auto; }
 .project-copy { align-self: center; }
 .project-info h3 { font-size: clamp(2.4rem, 4.55vw, 5rem); line-height: 0.97; letter-spacing: -0.077em; font-weight: 700; overflow-wrap: anywhere; }
+.project-list > :is(.project-card--iecho-feature, .project-card--helpr, .project-card--nbfc, .project-card--ai-didi, .project-card--indigo) .project-copy > h3 {
+  font-size: 48px;
+}
 .project-description { max-width: 33ch; margin-top: 13px; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.16rem); line-height: 1.5; }
 .project-open {
   display: inline-flex;
@@ -522,8 +525,8 @@
   scroll-margin-top: 28px;
 }
 .experience-heading { margin-bottom: clamp(24px, 3.5vw, 52px); }
-.experience-heading h3 {
-  font-size: clamp(3.3rem, 5.7vw, 5.4rem);
+#experience-title {
+  font-size: 60px;
   line-height: 0.96;
   font-weight: 700;
   letter-spacing: -0.085em;
