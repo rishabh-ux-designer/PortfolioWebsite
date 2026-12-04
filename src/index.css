@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
+@import './kivo.css';
 
 @font-face {
   font-family: 'IBM Plex Mono:Medium';
@@ -353,7 +354,7 @@
   transition: border-color 180ms ease;
 }
 .project-card--iecho-feature { --project-paper: #f5eeeb; --project-accent: #862e3d; --project-rule: #e0cbc8; }
-.project-card--indigo { --project-paper: #edf3f8; --project-accent: #2c4e79; --project-rule: #c2d2e3; }
+.project-card--kivo-travel { --project-paper: #edf0fa; --project-accent: #343e70; --project-rule: #cdd3e7; }
 .project-card--nbfc { --project-paper: #f0edf8; --project-accent: #493478; --project-rule: #d8d1e4; }
 .project-card--ai-didi { --project-paper: color-mix(in srgb, var(--blue) 6%, var(--paper)); --project-accent: var(--blue); --project-rule: color-mix(in srgb, var(--blue) 18%, var(--line)); }
 .project-image {
@@ -366,16 +367,19 @@
   overflow: hidden;
   background: #c7b9eb;
 }
-.project-card--indigo .project-image { background: #accdff; }
+.project-card--kivo-travel .project-image { display: grid; place-items: center; aspect-ratio: 1200 / 873; background: #22283e; }
+.project-card--helpr .project-image { display: grid; place-items: center; aspect-ratio: 1200 / 872; background: #a6b8b9; }
 .project-image > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .project-image > img { transition: transform 500ms cubic-bezier(0.2, 0.65, 0.3, 1); }
 .project-card:hover .project-image > img { transform: scale(1.035); }
+.project-card--helpr .project-image > img { position: static; height: auto; aspect-ratio: 1200 / 872; object-fit: cover; object-position: top; }
+.project-card--helpr:hover .project-image > img { transform: none; }
 .project-info { display: grid; grid-template-rows: auto 1fr auto; gap: clamp(22px, 3vw, 46px); min-width: 0; padding: clamp(24px, 4.1vw, 60px); }
 .project-topline { display: flex; gap: 11px; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--project-rule); color: var(--project-accent); }
 .project-index { flex: 0 0 auto; }
 .project-copy { align-self: center; }
 .project-info h3 { font-size: clamp(2.4rem, 4.55vw, 5rem); line-height: 0.97; letter-spacing: -0.077em; font-weight: 700; overflow-wrap: anywhere; }
-.project-list > :is(.project-card--iecho-feature, .project-card--helpr, .project-card--nbfc, .project-card--ai-didi, .project-card--indigo) .project-copy > h3 {
+.project-list > :is(.project-card--iecho-feature, .project-card--helpr, .project-card--nbfc, .project-card--ai-didi, .project-card--kivo-travel) .project-copy > h3 {
   font-size: 48px;
 }
 .project-description { max-width: 33ch; margin-top: 13px; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.16rem); line-height: 1.5; }
@@ -479,7 +483,7 @@
   border-block: 1px solid #22281a66;
 }
 
-.about-card-top, .about-card-bottom, .about-card-trigger, .about-card-back-label {
+.about-card-top, .about-card-bottom, .about-card-trigger {
   font-family: var(--mono);
   font-size: clamp(0.65rem, 1.1vw, 0.83rem);
   font-weight: 600;
@@ -499,17 +503,6 @@
   padding-inline: 6px;
 }
 .about-card-trigger > span { visibility: hidden; }
-.about-card-back-label {
-  position: absolute;
-  display: grid;
-  align-content: center;
-  left: calc(var(--card-padding) - 6px);
-  bottom: var(--card-padding);
-  min-height: 44px;
-  padding-inline: 6px;
-  border-radius: 4px;
-  background: var(--paper);
-}
 .about-card-art { position: absolute; width: 49%; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(13deg); color: var(--blue); --flower-ink: var(--lime); }
 .about-card-art svg { width: 100%; display: block; }
 .about-copy h2 { margin-bottom: 24px; }
@@ -590,7 +583,7 @@
 .case-meta dd { margin-top: 3px; font-weight: 600; }
 .case-image > img { width: 100%; max-height: 680px; height: auto; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; background: #ccbff3; }
 .case-image--iecho-feature > img { max-height: none; background: #171717; }
-.case-image--indigo img { background: #accdff; }
+.case-image--helpr > img { max-height: none; aspect-ratio: 1200 / 872; object-fit: cover; object-position: top; background: #a6b8b9; }
 .case-image figcaption { margin-top: 12px; color: var(--muted); }
 .case-image figcaption span { margin-right: 10px; }
 .case-detail { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 3.25fr); align-items: start; gap: clamp(32px, 7vw, 108px); padding-block: clamp(49px, 8vw, 114px); }

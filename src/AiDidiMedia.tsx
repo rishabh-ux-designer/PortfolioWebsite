@@ -1,4 +1,4 @@
-import type { Project } from './projects'
+import type { ProjectStudy } from './projects'
 
 const assetPathPrefix = '/assets'
 const asset = (name: string) => `${assetPathPrefix}/${name}`
@@ -55,7 +55,7 @@ const iterations = [
   },
 ]
 
-export default function AiDidiMedia({ slot, decisions }: { slot: keyof Project['study']; decisions?: Project['study']['decisions'] }) {
+export default function AiDidiMedia({ slot, decisions }: { slot: keyof ProjectStudy; decisions?: ProjectStudy['decisions'] }) {
   if (slot === 'audience') {
     return (
       <div className="didi-audience">

@@ -1,3 +1,15 @@
+export type ProjectStudy = {
+  overview: string
+  challenge: string
+  audience?: string
+  approach: string
+  'user-flow'?: string
+  'design-process'?: string
+  iterations?: string
+  decisions: { title: string; body: string | string[] }[]
+  'next-steps'?: string
+}
+
 export type Project = {
   id: string
   number: string
@@ -6,24 +18,14 @@ export type Project = {
   summary: string
   cover:
     | { kind: 'image'; src: string; alt: string; width: number; height: number }
-    | { kind: 'didi' | 'nbfc'; alt: string }
+    | { kind: 'didi' | 'nbfc' | 'kivo'; alt: string }
   imageCaption?: string
   role: string
   focus: string
   year?: number
   timeframe?: string
   sourceUrl?: string
-  study: {
-    overview: string
-    challenge: string
-    audience?: string
-    approach: string
-    'user-flow'?: string
-    'design-process'?: string
-    iterations?: string
-    decisions: { title: string; body: string | string[] }[]
-    'next-steps'?: string
-  }
+  study: ProjectStudy | 'kivo'
 }
 
 export const projects: Project[] = [
@@ -57,8 +59,8 @@ export const projects: Project[] = [
     type: 'PRODUCT DESIGN / MOBILE APP',
     title: 'Help R. App',
     summary: 'A mobile app concept that helps households find and book local domestic helpers for ongoing work.',
-    cover: { kind: 'image', src: '/work/helpr.webp', alt: 'Two illustrative phone mockups showing a task list and a purple dashboard.', width: 1280, height: 960 },
-    imageCaption: 'Portfolio illustration, not a screen from the original case study',
+    cover: { kind: 'image', src: '/assets/40f4f.png', alt: 'A phone held in both hands showing Help R.’s home screen and suggested domestic helpers nearby.', width: 4000, height: 3000 },
+    imageCaption: 'Help R. home screen with suggested helpers nearby',
     role: 'UX design',
     focus: 'User research, user flows, UI design',
     year: 2024,
@@ -141,23 +143,15 @@ export const projects: Project[] = [
     },
   },
   {
-    id: 'indigo',
+    id: 'kivo-travel',
     number: '05',
-    type: 'UX REDESIGN / TRAVEL',
-    title: 'IndiGo Boarding',
-    summary: 'A clearer path from trip details to boarding pass, designed for people on the move.',
-    cover: { kind: 'image', src: '/work/indigo.webp', alt: 'Two blue-and-white airline concept screens with trip details and a digital boarding pass.', width: 1280, height: 960 },
+    type: 'PRODUCT DESIGN / HRMS',
+    title: 'Traveling Feature for Kivo.ai',
+    summary: 'A travel and expense workflow for requesting business trips, tracking approvals, and submitting receipts for reimbursement.',
+    cover: { kind: 'kivo', alt: 'Kivo.ai UX case study banner featuring the Travel Expense Report in the HR dashboard.' },
+    imageCaption: 'Travel Expense Report in Kivo.ai',
     role: 'UX design',
-    focus: 'Travel journey, digital boarding pass',
-    study: {
-      overview: 'This independent redesign concept looks at the transition from checking a flight to showing a boarding pass. It is not an official IndiGo release.',
-      challenge: 'At an airport, a traveler may need to check the gate, find their boarding time, or show a barcode in a matter of seconds. Information that’s easy to read on the couch can be much harder to find in a queue.',
-      approach: 'The trip overview and boarding pass have separate jobs. The overview answers what’s happening next; the pass brings the flight details and scannable code together for the moment someone needs to show it.',
-      decisions: [
-        { title: 'Make time-sensitive details easy to spot', body: 'Give the route, gate, and boarding time predictable positions, with plain labels that work even when the traveler is distracted.' },
-        { title: 'Give the code its own space', body: 'Keep the scannable code away from buttons and secondary details so it’s easy to find when someone hands over their phone.' },
-      ],
-      'next-steps': 'I’d check how quickly travelers can locate the gate and pull up the pass one-handed, then test the pass in bright light and on smaller screens.',
-    },
+    focus: 'Travel approvals, expense claims, and HR workflows',
+    study: 'kivo',
   },
 ]

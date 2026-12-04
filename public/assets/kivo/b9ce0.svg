@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="58.744" height="63.7952" viewBox="0 0 58.744 63.7952" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Figma Cursor" filter="url(#filter0_d_0_4)">
+<path d="M27.4782 3.92803C28.1632 2.29066 30.4831 2.29065 31.1682 3.92803L43.8838 34.3185C44.5579 35.9295 42.9881 37.5701 41.3489 36.9677L29.1182 32.4732C28.6478 32.3003 28.1296 32.3104 27.6662 32.5014L17.4678 36.705C15.8188 37.3847 14.1722 35.7293 14.8607 34.0839L27.4782 3.92803Z" fill="#FEFEFE"/>
+</g>
+<defs>
+<filter id="filter0_d_0_4" x="4.76837e-07" y="0" width="58.744" height="63.7952" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="12"/>
+<feGaussianBlur stdDeviation="7.35"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.13 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_4"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_4" result="shape"/>
+</filter>
+</defs>
+</svg>

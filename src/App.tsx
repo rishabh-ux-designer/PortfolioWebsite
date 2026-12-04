@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import AiDidiMedia from './AiDidiMedia'
+import KivoCover from './KivoCover'
+import { kivoChapters } from './KivoStudy'
 import UoloCover from './UoloCover'
 import { projects, type Project } from './projects'
 
@@ -79,7 +81,6 @@ function AboutCard() {
         </div>
         <div className="about-card-face about-card-back" aria-hidden={!flipped}>
           <img src="/rishabh-negi.webp" alt={`Portrait of ${name}`} width={900} height={900} decoding="async" />
-          {(inView || manualFlip === true) && <span className="about-card-back-label" aria-hidden="true">Back to name</span>}
         </div>
       </div>
       {/* Keep the hover target stationary while the card turns. */}
@@ -155,7 +156,8 @@ function projectHref(project: Project) {
   return `?project=${encodeURIComponent(project.id)}`
 }
 
-function ProjectArtwork({ cover, lazy }: { cover: Project['cover']; lazy?: boolean }) {
+function ProjectArtwork({ cover, lazy, full }: { cover: Project['cover']; lazy?: boolean; full?: boolean }) {
+  if (cover.kind === 'kivo') return <KivoCover alt={cover.alt} lazy={lazy} full={full} />
   if (cover.kind !== 'image') return <UoloCover variant={cover.kind} alt={cover.alt} lazy={lazy} />
 
   return <img src={cover.src} alt={cover.alt} loading={lazy ? 'lazy' : undefined} width={cover.width} height={cover.height} />
@@ -199,12 +201,41 @@ const caseSections = [
   { id: 'next-steps', title: 'What I’d test next' },
 ] as const
 
+type CaseChapter = { id: string; title: string; navTitle?: string; className?: string; body: ReactNode }
+
 function CaseStudy({ project }: { project: Project }) {
   const relatedProjects = projects.filter(({ id }) => id !== project.id).slice(0, 4)
   const isDidi = project.cover.kind === 'didi'
-  const sections = caseSections.flatMap((section) => {
-    const content = project.study[section.id]
-    return content ? [{ ...section, content }] : []
+  const study = project.study
+  const sections: CaseChapter[] = study === 'kivo' ? kivoChapters : caseSections.flatMap<CaseChapter>(({ id, title }) => {
+    const content = study[id]
+    if (!content) return []
+    if (isDidi && id === 'decisions') {
+      return [{
+        id,
+        title: 'Key Design Decisions Based on Feedback',
+        navTitle: title,
+        className: 'case-chapter--didi-decisions',
+        body: <AiDidiMedia slot="decisions" decisions={study.decisions} />,
+      }]
+    }
+
+    return [{
+      id,
+      title,
+      body: (
+        <>
+          {typeof content === 'string' ? <p>{content}</p> : (
+            <ul className="case-decisions">
+              {content.map(({ title, body }) => (
+                <li key={title}><h3>{title}</h3><p>{typeof body === 'string' ? body : body.join(' ')}</p></li>
+              ))}
+            </ul>
+          )}
+          {isDidi && <AiDidiMedia slot={id} />}
+        </>
+      ),
+    }]
   })
 
   return (
@@ -228,43 +259,28 @@ function CaseStudy({ project }: { project: Project }) {
           </dl>
         </header>
         <figure className={`case-image case-image--${project.id}`}>
-          <ProjectArtwork cover={project.cover} />
+          <ProjectArtwork cover={project.cover} full />
           <figcaption className="eyebrow"><span>FIG. 01</span> {project.imageCaption ?? 'Illustrative project mockup'}</figcaption>
         </figure>
         <div className="case-detail">
           <nav className="case-contents" aria-label="Case study contents">
             <p className="eyebrow">ON THIS PAGE</p>
             <ol>
-              {sections.map(({ id, title }, index) => (
-                <li key={id}><a href={`#${id}`}><span aria-hidden="true">0{index + 1}</span>{title}</a></li>
+              {sections.map(({ id, title, navTitle }, index) => (
+                <li key={id}><a href={`#${id}`}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{navTitle ?? title}</a></li>
               ))}
             </ol>
           </nav>
           <div>
-            {sections.map(({ id, title, content }, index) => {
-              const showDecisionPanel = isDidi && id === 'decisions'
-
-              return (
-                <section className={`case-chapter${showDecisionPanel ? ' case-chapter--didi-decisions' : ''}`} id={id} key={id} aria-labelledby={`${id}-title`}>
-                  <span className="eyebrow" aria-hidden="true">0{index + 1} /</span>
-                  <div>
-                    <h2 id={`${id}-title`}>{showDecisionPanel ? 'Key Design Decisions Based on Feedback' : title}</h2>
-                    {showDecisionPanel ? <AiDidiMedia slot="decisions" decisions={project.study.decisions} /> : (
-                      <>
-                        {typeof content === 'string' ? <p>{content}</p> : (
-                          <ul className="case-decisions">
-                            {content.map(({ title, body }) => (
-                              <li key={title}><h3>{title}</h3><p>{typeof body === 'string' ? body : body.join(' ')}</p></li>
-                            ))}
-                          </ul>
-                        )}
-                        {isDidi && <AiDidiMedia slot={id} />}
-                      </>
-                    )}
-                  </div>
-                </section>
-              )
-            })}
+            {sections.map(({ id, title, className, body }, index) => (
+              <section className={className ? `case-chapter ${className}` : 'case-chapter'} id={id} key={id} aria-labelledby={`${id}-title`}>
+                <span className="eyebrow" aria-hidden="true">{String(index + 1).padStart(2, '0')} /</span>
+                <div>
+                  <h2 id={`${id}-title`}>{title}</h2>
+                  {body}
+                </div>
+              </section>
+            ))}
             {project.sourceUrl && (
               <a className="case-source" href={project.sourceUrl}>View the original case study <Icon name="diagonal" size={16} /></a>
             )}
