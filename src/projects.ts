@@ -25,7 +25,7 @@ export type Project = {
   year?: number
   timeframe?: string
   sourceUrl?: string
-  study: ProjectStudy | 'kivo'
+  study: ProjectStudy | 'didi' | 'nbfc' | 'kivo'
 }
 
 export const projects: Project[] = [
@@ -83,18 +83,10 @@ export const projects: Project[] = [
     title: 'NBFC Document Collection Portal',
     summary: 'A mobile portal for collecting and reviewing KYC and supporting documents for school financing applications.',
     cover: { kind: 'nbfc', alt: 'NBFC Document Collection Portal. Three mobile screens show a document upload, the KYC application queue, and a submission summary.' },
-    imageCaption: 'Document upload, KYC review, and submission screens',
-    role: 'Product design',
-    focus: 'Document collection, KYC review, mobile workflows',
-    study: {
-      overview: 'The portal organizes documents for school financing applications at a non-banking financial company (NBFC). The screens cover three parts of the workflow: finding an application, checking which documents it needs, and reviewing individual uploads.',
-      challenge: 'An application can include documents for the school, the borrower, and a guarantor. The interface needs to show what is missing, what is waiting for review, and what needs to be uploaded again.',
-      approach: 'The application queue separates KYC from verification and supports search by application ID, school name, or UDISE code. Inside an application, a submission checklist groups documents by category and shows how many have been uploaded.',
-      decisions: [
-        { title: 'Show progress at each level', body: 'Application cards show review status, while the submission checklist shows upload counts for each document category.' },
-        { title: 'Flag rejected uploads in place', body: 'Thumbnails show the files already on record, with rejected uploads marked where the user can review or replace them.' },
-      ],
-    },
+    role: 'Product Designer',
+    focus: 'UI/UX design, strategy, problem solving',
+    year: 2025,
+    study: 'nbfc',
   },
   {
     id: 'ai-didi',
@@ -103,44 +95,10 @@ export const projects: Project[] = [
     title: 'AI Didi',
     summary: 'An always-available learning companion for school students, built around what they’re actually learning in class.',
     cover: { kind: 'didi', alt: 'AI Didi, 24/7 Smart Companion & Educator. Two mobile screens show the learning home screen and a voice conversation about school updates.' },
-    imageCaption: 'AI Didi screens from the original design',
     role: 'Product Designer',
     focus: 'Product strategy, UI/UX design, end-to-end design',
     year: 2026,
-    study: {
-      overview: 'AI Didi is a 24/7 digital tutor and friendly mentor for school students. It connects to school communication and curriculum materials to give students help based on what was taught that day: answers to questions, video explanations for homework, and games aligned with their lessons.',
-      challenge: 'Homework and revision can be difficult without the support students get in class. Generic tutoring tools don’t know what their teacher covered that day. Some children hesitate to ask questions in front of classmates, and teachers or parents may not be available later. Repetitive revision can also make it harder to stay engaged.',
-      audience: 'I designed AI Didi for KG–12 students and their parents. Students need a place to ask questions and practice; parents need to stay up to date with school activity and understand how their child is progressing.',
-      approach: 'I designed a companion that can pick up where the classroom left off. Students can ask Didi a question, revisit a topic with a video explanation, or practice it through a game. The experience uses a friendly tone so students can ask questions at their own pace.',
-      'user-flow': 'Students can enter from the app or a direct link. After sharing their details, they can move on to the main features and choose what they want to do next.',
-      'design-process': 'I started with sketches, worked through two rounds of wireframes, and then developed the final UI.',
-      iterations: 'I refined the interface after testing and feedback from my project manager and CEO. The revisions focused on layout balance, visual hierarchy, and making the conversation experience feel more appropriate for children.',
-      decisions: [
-        {
-          title: 'Accessibility & Readability',
-          body: [
-            'Added adjustable font sizes (Small, Medium, Large) based on user feedback.',
-            'Improved readability for children across different age groups (KG–12).',
-          ],
-        },
-        {
-          title: 'Personalization',
-          body: [
-            'Introduced customisable chat background themes.',
-            'Allowed students to personalize their learning environment.',
-            'Increased engagement through a fun and child-friendly interface.',
-          ],
-        },
-        {
-          title: 'Progress Tracking',
-          body: [
-            'Added a Continue Learning section on the home screen.',
-            'Displayed lesson completion percentage.',
-            'Displayed the last topic the student studied.',
-          ],
-        },
-      ],
-    },
+    study: 'didi',
   },
   {
     id: 'kivo-travel',

@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import AiDidiMedia from './AiDidiMedia'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { didiStudy } from './AiDidiStudy'
 import KivoCover from './KivoCover'
 import { kivoChapters } from './KivoStudy'
+import { nbfcStudy } from './NbfcStudy'
+import type { CaseChapter } from './StudyMedia'
 import UoloCover from './UoloCover'
 import { projects, type Project } from './projects'
 
@@ -201,24 +203,13 @@ const caseSections = [
   { id: 'next-steps', title: 'What I’d test next' },
 ] as const
 
-type CaseChapter = { id: string; title: string; navTitle?: string; className?: string; body: ReactNode }
-
 function CaseStudy({ project }: { project: Project }) {
   const relatedProjects = projects.filter(({ id }) => id !== project.id).slice(0, 4)
-  const isDidi = project.cover.kind === 'didi'
   const study = project.study
-  const sections: CaseChapter[] = study === 'kivo' ? kivoChapters : caseSections.flatMap<CaseChapter>(({ id, title }) => {
+  const fullStudy = study === 'didi' ? didiStudy : study === 'nbfc' ? nbfcStudy : undefined
+  const sections: CaseChapter[] = typeof study === 'string' ? fullStudy?.chapters ?? kivoChapters : caseSections.flatMap<CaseChapter>(({ id, title }) => {
     const content = study[id]
     if (!content) return []
-    if (isDidi && id === 'decisions') {
-      return [{
-        id,
-        title: 'Key Design Decisions Based on Feedback',
-        navTitle: title,
-        className: 'case-chapter--didi-decisions',
-        body: <AiDidiMedia slot="decisions" decisions={study.decisions} />,
-      }]
-    }
 
     return [{
       id,
@@ -232,7 +223,6 @@ function CaseStudy({ project }: { project: Project }) {
               ))}
             </ul>
           )}
-          {isDidi && <AiDidiMedia slot={id} />}
         </>
       ),
     }]
@@ -240,7 +230,7 @@ function CaseStudy({ project }: { project: Project }) {
 
   return (
     <main id="main" className="case-page">
-      <article className="wrap" aria-labelledby="case-title">
+      <article className="wrap case-article" aria-labelledby="case-title">
         <div className="case-bar">
           <a className="case-back" href="./#work"><Icon name="left" size={17} /> Back to work</a>
           <span className="eyebrow">CASE STUDY / {project.number}</span>
@@ -248,8 +238,9 @@ function CaseStudy({ project }: { project: Project }) {
         <header className="case-header">
           <div className="case-intro">
             <p className="eyebrow">{project.type}</p>
-            <h1 id="case-title">{project.title}</h1>
-            <p>{project.summary}</p>
+            <h1 id="case-title">{fullStudy?.title ?? project.title}</h1>
+            <p className="case-lead">{fullStudy?.tagline ?? project.summary}</p>
+            {fullStudy && <p className="case-summary" id="overview">{fullStudy.intro}</p>}
           </div>
           <dl className="case-meta">
             <div><dt className="eyebrow">ROLE</dt><dd>{project.role}</dd></div>
@@ -259,26 +250,23 @@ function CaseStudy({ project }: { project: Project }) {
           </dl>
         </header>
         <figure className={`case-image case-image--${project.id}`}>
-          <ProjectArtwork cover={project.cover} full />
-          <figcaption className="eyebrow"><span>FIG. 01</span> {project.imageCaption ?? 'Illustrative project mockup'}</figcaption>
+          {fullStudy?.hero ?? <ProjectArtwork cover={project.cover} full />}
+          <figcaption className="eyebrow"><span>FIG. 01</span> {fullStudy?.caption ?? project.imageCaption ?? 'Illustrative project mockup'}</figcaption>
         </figure>
         <div className="case-detail">
           <nav className="case-contents" aria-label="Case study contents">
             <p className="eyebrow">ON THIS PAGE</p>
-            <ol>
-              {sections.map(({ id, title, navTitle }, index) => (
-                <li key={id}><a href={`#${id}`}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{navTitle ?? title}</a></li>
+            <ul role="list">
+              {sections.map(({ id, title, navTitle }) => (
+                <li key={id}><a href={`#${id}`}>{navTitle ?? title}</a></li>
               ))}
-            </ol>
+            </ul>
           </nav>
           <div>
-            {sections.map(({ id, title, className, body }, index) => (
+            {sections.map(({ id, title, className, body }) => (
               <section className={className ? `case-chapter ${className}` : 'case-chapter'} id={id} key={id} aria-labelledby={`${id}-title`}>
-                <span className="eyebrow" aria-hidden="true">{String(index + 1).padStart(2, '0')} /</span>
-                <div>
-                  <h2 id={`${id}-title`}>{title}</h2>
-                  {body}
-                </div>
+                <h2 id={`${id}-title`}>{title}</h2>
+                {body}
               </section>
             ))}
             {project.sourceUrl && (
