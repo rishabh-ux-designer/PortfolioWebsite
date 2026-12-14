@@ -9,6 +9,8 @@ import UoloCover from './UoloCover'
 import { projects, type Project } from './projects'
 
 const email = 'rrishabnegi567@gmail.com'
+const linkedinUrl = 'https://www.linkedin.com/in/rishabh-negi-687949262/'
+const behanceUrl = 'https://www.behance.net/rishabrajput1?tracking_source=search_users%7Crishab%20negi'
 const resume = '/Rishabh-Negi-Resume.pdf'
 
 const iconPaths = {
@@ -654,6 +656,30 @@ function ContactBall() {
   )
 }
 
+function ThemeToggle() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
+
+  function toggle() {
+    const next = !dark
+    setDark(next)
+    document.documentElement.dataset.theme = next ? 'dark' : 'light'
+    try { localStorage.setItem('rn-theme', next ? 'dark' : 'light') } catch { /* theme still applies for this visit */ }
+  }
+
+  return (
+    <button type="button" className="theme-toggle" role="switch" aria-checked={dark} onClick={toggle}>
+      <span className="theme-track" aria-hidden="true"><span className="theme-thumb">
+        {dark ? (
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" /></svg>
+        ) : (
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="4" fill="currentColor" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" /></svg>
+        )}
+      </span></span>
+      {dark ? 'Night mode' : 'Day mode'}
+    </button>
+  )
+}
+
 function ContactFooter() {
   const [copyStatus, setCopyStatus] = useState('')
 
@@ -676,6 +702,12 @@ function ContactFooter() {
           <div className="contact-actions">
             <a href={`mailto:${email}`}>{email} <Icon name="diagonal" /></a>
             <button className="copy-button" type="button" onClick={copyEmail} aria-label="Copy email address" title="Copy email address"><Icon name="copy" size={17} /></button>
+            <a className="copy-button social-button" href={linkedinUrl} target="_blank" rel="noreferrer" aria-label="Rishabh on LinkedIn (opens in a new tab)" title="LinkedIn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.8v1.54h.06c.53-.95 1.83-1.95 3.77-1.95 4.03 0 4.77 2.55 4.77 5.87V21h-4v-5.1c0-1.22-.02-2.78-1.8-2.78-1.8 0-2.08 1.32-2.08 2.69V21h-4V9.75Z" /></svg>
+            </a>
+            <a className="copy-button social-button" href={behanceUrl} target="_blank" rel="noreferrer" aria-label="Rishabh on Behance (opens in a new tab)" title="Behance">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.2 5.5c1.9 0 3.3.3 4.2 1 .9.6 1.3 1.6 1.3 2.8 0 1.3-.7 2.3-1.9 2.8 1.7.4 2.7 1.7 2.7 3.5 0 2.6-2.1 4.4-5.3 4.4H1V5.5h7.2Zm-.5 4.8c1.2 0 1.9-.5 1.9-1.4 0-.9-.6-1.3-1.8-1.3H4.4v2.7h3.3Zm.3 5.3c1.4 0 2.1-.5 2.1-1.6 0-1-.7-1.6-2.1-1.6H4.4v3.2H8Zm8.9-8.4h5v1.4h-5V7.2Zm2.6 3c3 0 4.5 2.2 4.5 5.1v.6h-6.4c.1 1.2.8 1.9 2 1.9.9 0 1.5-.3 1.8-1h2.4c-.5 1.9-2.1 3.1-4.3 3.1-2.9 0-4.6-1.9-4.6-4.9 0-2.9 1.8-4.8 4.6-4.8Zm-2 4h4c0-1.2-.7-1.9-2-1.9-1.2 0-1.9.7-2 1.9Z" /></svg>
+            </a>
           </div>
           <p className="copy-status" role="status">{copyStatus}</p>
         </div>
@@ -683,6 +715,7 @@ function ContactFooter() {
       <ContactBall />
       <div className="wrap footer">
         <span>© {new Date().getFullYear()} Rishabh Negi</span>
+        <ThemeToggle />
         <a href="#top">Back to top <Icon name="up" size={15} /></a>
       </div>
     </footer>
