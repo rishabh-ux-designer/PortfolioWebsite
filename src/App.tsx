@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { didiStudy } from './AiDidiStudy'
 import KivoCover from './KivoCover'
 import { kivoChapters } from './KivoStudy'
@@ -38,6 +38,90 @@ function PixelFlower({ className }: { className?: string }) {
       />
       <path fill="var(--flower-ink, #2025a3)" d="M45 51h8v12h-8zm30 0h8v12h-8zM45 72h8v7h22v-7h8v8h-7v7H52v-7h-7z" />
     </svg>
+  )
+}
+
+const introDuration = 3600
+const introSessionKey = 'rn-portfolio-intro-seen'
+
+function shouldPlayIntro() {
+  const { search, hash } = window.location
+  if (new URLSearchParams(search).has('project') || hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  try {
+    return sessionStorage.getItem(introSessionKey) !== '1'
+  } catch {
+    return true
+  }
+}
+
+function PortfolioIntro({ onFinish }: { onFinish: (skipped?: boolean) => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+
+    dialog.showModal()
+    try {
+      sessionStorage.setItem(introSessionKey, '1')
+    } catch {
+      // The intro still works when session storage is unavailable.
+    }
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const respectMotion = (event: MediaQueryListEvent) => { if (event.matches) onFinish() }
+    motion.addEventListener('change', respectMotion)
+    const timer = window.setTimeout(onFinish, introDuration)
+
+    return () => {
+      window.clearTimeout(timer)
+      motion.removeEventListener('change', respectMotion)
+      dialog.close()
+    }
+  }, [onFinish])
+
+  return (
+    <dialog
+      ref={dialogRef}
+      data-portfolio-intro=""
+      aria-labelledby="intro-title"
+      onCancel={(event) => { event.preventDefault(); onFinish(true) }}
+      style={{ '--intro-duration': `${introDuration}ms` } as CSSProperties}
+      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-auto border-0 bg-(--blue) p-0 text-(--paper) backdrop:bg-transparent motion-safe:animate-[intro-reveal_var(--intro-duration)_linear_both]"
+    >
+      <div className="relative isolate grid min-h-full place-items-center p-4 sm:p-8">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle,#f8f7f24a_1px,transparent_1px)] bg-size-[20px_20px] [mask-image:radial-gradient(ellipse_at_center,transparent_28%,black_90%)]" />
+        <div className="w-full max-w-xl">
+          <div className="mb-3 flex flex-wrap justify-between gap-x-4 gap-y-1 font-[family-name:var(--mono)] text-xs tracking-[0.12em] uppercase" aria-hidden="true">
+            <span>Index / 01</span><span>Delhi, India</span>
+          </div>
+          <div className="overflow-hidden rounded-md border border-(--ink) bg-(--paper) text-(--ink) shadow-[5px_5px_0_var(--ink)]">
+            <div className="flex items-center justify-between gap-3 border-b border-(--ink) px-4 py-3 font-[family-name:var(--mono)] text-sm sm:px-6">
+              <span>portfolio.exe</span>
+              <span aria-hidden="true" className="window-lights"><i /><i /><i /></span>
+            </div>
+            <div className="px-5 pt-6 sm:px-8 sm:pt-8">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+                <div aria-hidden="true" className="grid size-[72px] shrink-0 place-items-center border border-(--ink) bg-(--lime) text-(--blue) shadow-[3px_3px_0_var(--ink)] [--flower-ink:var(--lime)] sm:size-[96px]">
+                  <PixelFlower className="w-2/3 motion-safe:animate-[intro-flower_600ms_ease-out_both]" />
+                </div>
+                <div>
+                  <p className="font-[family-name:var(--mono)] text-sm text-(--blue)">UX / Product Designer</p>
+                  <p id="intro-title" className="mt-1 text-[clamp(2rem,7vw,3.5rem)] leading-none font-bold tracking-[-0.07em]">Rishabh <em className="font-[family-name:var(--serif)] font-normal text-(--blue)">Negi.</em></p>
+                </div>
+              </div>
+              <div aria-hidden="true" className="mt-7 h-4 overflow-hidden border border-(--ink) bg-(--line) p-[2px] sm:mt-9">
+                <div className="h-full origin-left bg-[repeating-linear-gradient(90deg,var(--blue)_0_calc(100%_-_2px),transparent_calc(100%_-_2px)_100%)] bg-size-[calc(100%/16)_100%] motion-safe:animate-[intro-progress_calc(var(--intro-duration)_-_450ms)_steps(16,end)_both]" />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-x-4 py-2">
+                <span className="text-sm text-(--muted)">Opening portfolio</span>
+                <button type="button" onClick={() => onFinish(true)} className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-(--blue) underline-offset-4 hover:underline">Skip intro <Icon name="right" size={15} /></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
   )
 }
 
@@ -177,7 +261,7 @@ function ProjectCard({ project, compact = false }: { project: Project; compact?:
           <span>{project.type}</span>
         </div>
         <div className="project-copy">
-          <h3 className="text-[44px] tracking-[-4.48px] leading-[40px]">{project.title}</h3>
+          <h3>{project.title}</h3>
           {!compact && <p className="project-description">{project.summary}</p>}
         </div>
         <a className="project-open" href={projectHref(project)} aria-label={`Read case study: ${project.title}`}>
@@ -229,7 +313,7 @@ function CaseStudy({ project }: { project: Project }) {
   })
 
   return (
-    <main id="main" className="case-page">
+    <main id="main" className="case-page" tabIndex={-1}>
       <article className="wrap case-article" aria-labelledby="case-title">
         <div className="case-bar">
           <a className="case-back" href="./#work"><Icon name="left" size={17} /> Back to work</a>
@@ -296,14 +380,14 @@ function Experience() {
   return (
     <section id="experience" className="experience-section" aria-labelledby="experience-title">
       <div className="section-head experience-heading">
-        <h3 className="text-[60px]" id="experience-title">My <em>experience.</em></h3>
+        <h2 id="experience-title">My <em>experience.</em></h2>
         <a className="primary-button" href={resume} download>Download résumé <span className="sr-only">(PDF)</span><Icon name="download" size={17} /></a>
       </div>
       <ul className="experience-list">
         {experience.map(({ company, role, period, current }) => (
           <li className={`experience-entry${current ? ' experience-entry--current' : ''}`} key={company} data-scroll-card>
             <p className="eyebrow experience-status">{current ? 'CURRENT ROLE' : 'PREVIOUS ROLE'}</p>
-            <h4>{company}</h4>
+            <h3>{company}</h3>
             <p className="experience-role">{role} · {period}</p>
           </li>
         ))}
@@ -340,7 +424,7 @@ function Portfolio() {
   }, [])
 
   return (
-      <main id="main" ref={mainRef}>
+      <main id="main" ref={mainRef} tabIndex={-1}>
         <section className="wrap hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow hero-label"><span className="label-dot" /> UX / PRODUCT DESIGNER <span className="label-divider" /> DELHI, INDIA</p>
@@ -426,6 +510,16 @@ export default function App() {
   const project = projects.find(({ id }) => id === projectId)
   const home = project ? './' : ''
   const headerRef = useRef<HTMLElement>(null)
+  const [showIntro, setShowIntro] = useState(shouldPlayIntro)
+  const focusOnReveal = useRef(false)
+  const finishIntro = useCallback((skipped = false) => {
+    focusOnReveal.current = skipped
+    setShowIntro(false)
+  }, [])
+
+  useLayoutEffect(() => {
+    if (!showIntro && focusOnReveal.current) document.getElementById('main')?.focus({ preventScroll: true })
+  }, [showIntro])
 
   useEffect(() => {
     if (project) document.title = `${project.title} — Rishabh Negi`
@@ -479,6 +573,7 @@ export default function App() {
       </header>
       {project ? <CaseStudy project={project} /> : <Portfolio />}
       <ContactFooter />
+      {showIntro && <PortfolioIntro onFinish={finishIntro} />}
     </div>
   )
 }
