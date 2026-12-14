@@ -332,6 +332,46 @@ function CaseStudy({ project }: { project: Project }) {
       img.dataset.zoomable = ''
     }
   }, [project])
+  // Pin the contents bar as an overlay and highlight the section being read.
+  useEffect(() => {
+    const nav = mainRef.current?.querySelector<HTMLElement>('.case-contents')
+    if (!nav) return
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
+    const targets = links.map((link) => document.getElementById(link.hash.slice(1)))
+    let frame = 0
+    let active = -1
+
+    const update = () => {
+      frame = 0
+      const stickyTop = parseFloat(getComputedStyle(nav).top) || 0
+      nav.toggleAttribute('data-stuck', nav.getBoundingClientRect().top <= stickyTop + 1 && window.scrollY > 0)
+
+      const line = nav.getBoundingClientRect().bottom + 40
+      let current = -1
+      targets.forEach((target, index) => { if (target && target.getBoundingClientRect().top <= line) current = index })
+      if (current === active) return
+      active = current
+      links.forEach((link, index) => {
+        if (index === current) link.setAttribute('aria-current', 'location')
+        else link.removeAttribute('aria-current')
+      })
+      const list = links[current]?.closest('ul')
+      const link = links[current]
+      if (list && link && list.scrollWidth > list.clientWidth) list.scrollTo({ left: link.offsetLeft - list.clientWidth / 2 + link.offsetWidth / 2, behavior: 'smooth' })
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    update()
+    return () => {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      cancelAnimationFrame(frame)
+      nav.removeAttribute('data-stuck')
+    }
+  }, [project])
+
   const fullStudy = study === 'didi' ? didiStudy : study === 'nbfc' ? nbfcStudy : undefined
   const sections: CaseChapter[] = typeof study === 'string' ? fullStudy?.chapters ?? kivoChapters : caseSections.flatMap<CaseChapter>(({ id, title }) => {
     const content = study[id]
