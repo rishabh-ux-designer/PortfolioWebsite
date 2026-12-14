@@ -765,18 +765,8 @@
   70% { rotate: -2deg; }
 }
 
-@keyframes intro-progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-@keyframes intro-flower {
-  from { transform: translateY(8px) rotate(-10deg) scale(0.82); }
-  to { transform: none; }
-}
-
 @keyframes intro-reveal {
-  0%, 88% { opacity: 1; }
+  0%, 36% { opacity: 1; }
   100% { opacity: 0; }
 }
 

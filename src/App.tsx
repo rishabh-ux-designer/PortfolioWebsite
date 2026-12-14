@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { didiStudy } from './AiDidiStudy'
 import KivoCover from './KivoCover'
 import { kivoChapters } from './KivoStudy'
@@ -41,8 +41,9 @@ function PixelFlower({ className }: { className?: string }) {
   )
 }
 
-const introDuration = 3600
-const introSessionKey = 'rn-portfolio-intro-seen'
+const introProgressDuration = 3100
+const introRevealDuration = 500
+const introSessionKey = 'rn-portfolio-ring-intro-seen'
 
 function shouldPlayIntro() {
   const { search, hash } = window.location
@@ -56,6 +57,7 @@ function shouldPlayIntro() {
 
 function PortfolioIntro({ onFinish }: { onFinish: (skipped?: boolean) => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const [progress, setProgress] = useState(0)
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current
@@ -71,10 +73,21 @@ function PortfolioIntro({ onFinish }: { onFinish: (skipped?: boolean) => void })
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const respectMotion = (event: MediaQueryListEvent) => { if (event.matches) onFinish() }
     motion.addEventListener('change', respectMotion)
-    const timer = window.setTimeout(onFinish, introDuration)
+    let start: number | undefined
+    let finishTimer: number | undefined
+    const tick = (now: number) => {
+      start ??= now
+      const percentage = Math.min(100, Math.floor((now - start) / introProgressDuration * 100))
+      setProgress(percentage)
+
+      if (percentage < 100) frame = window.requestAnimationFrame(tick)
+      else finishTimer = window.setTimeout(onFinish, introRevealDuration)
+    }
+    let frame = window.requestAnimationFrame(tick)
 
     return () => {
-      window.clearTimeout(timer)
+      window.cancelAnimationFrame(frame)
+      window.clearTimeout(finishTimer)
       motion.removeEventListener('change', respectMotion)
       dialog.close()
     }
@@ -86,40 +99,24 @@ function PortfolioIntro({ onFinish }: { onFinish: (skipped?: boolean) => void })
       data-portfolio-intro=""
       aria-labelledby="intro-title"
       onCancel={(event) => { event.preventDefault(); onFinish(true) }}
-      style={{ '--intro-duration': `${introDuration}ms` } as CSSProperties}
-      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-auto border-0 bg-(--blue) p-0 text-(--paper) backdrop:bg-transparent motion-safe:animate-[intro-reveal_var(--intro-duration)_linear_both]"
+      style={{ animationDuration: progress === 100 ? `${introRevealDuration}ms` : undefined }}
+      className={`fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-auto border-0 bg-(--paper) p-0 text-(--ink) backdrop:bg-transparent${progress === 100 ? ' motion-safe:animate-[intro-reveal_ease-out_both]' : ''}`}
     >
-      <div className="relative isolate grid min-h-full place-items-center p-4 sm:p-8">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle,#f8f7f24a_1px,transparent_1px)] bg-size-[20px_20px] [mask-image:radial-gradient(ellipse_at_center,transparent_28%,black_90%)]" />
-        <div className="w-full max-w-xl">
-          <div className="mb-3 flex flex-wrap justify-between gap-x-4 gap-y-1 font-[family-name:var(--mono)] text-xs tracking-[0.12em] uppercase" aria-hidden="true">
-            <span>Index / 01</span><span>Delhi, India</span>
-          </div>
-          <div className="overflow-hidden rounded-md border border-(--ink) bg-(--paper) text-(--ink) shadow-[5px_5px_0_var(--ink)]">
-            <div className="flex items-center justify-between gap-3 border-b border-(--ink) px-4 py-3 font-[family-name:var(--mono)] text-sm sm:px-6">
-              <span>portfolio.exe</span>
-              <span aria-hidden="true" className="window-lights"><i /><i /><i /></span>
-            </div>
-            <div className="px-5 pt-6 sm:px-8 sm:pt-8">
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-                <div aria-hidden="true" className="grid size-[72px] shrink-0 place-items-center border border-(--ink) bg-(--lime) text-(--blue) shadow-[3px_3px_0_var(--ink)] [--flower-ink:var(--lime)] sm:size-[96px]">
-                  <PixelFlower className="w-2/3 motion-safe:animate-[intro-flower_600ms_ease-out_both]" />
-                </div>
-                <div>
-                  <p className="font-[family-name:var(--mono)] text-sm text-(--blue)">UX / Product Designer</p>
-                  <p id="intro-title" className="mt-1 text-[clamp(2rem,7vw,3.5rem)] leading-none font-bold tracking-[-0.07em]">Rishabh <em className="font-[family-name:var(--serif)] font-normal text-(--blue)">Negi.</em></p>
-                </div>
-              </div>
-              <div aria-hidden="true" className="mt-7 h-4 overflow-hidden border border-(--ink) bg-(--line) p-[2px] sm:mt-9">
-                <div className="h-full origin-left bg-[repeating-linear-gradient(90deg,var(--blue)_0_calc(100%_-_2px),transparent_calc(100%_-_2px)_100%)] bg-size-[calc(100%/16)_100%] motion-safe:animate-[intro-progress_calc(var(--intro-duration)_-_450ms)_steps(16,end)_both]" />
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-x-4 py-2">
-                <span className="text-sm text-(--muted)">Opening portfolio</span>
-                <button type="button" onClick={() => onFinish(true)} className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-(--blue) underline-offset-4 hover:underline">Skip intro <Icon name="right" size={15} /></button>
-              </div>
-            </div>
-          </div>
+      <div className="relative grid min-h-full place-items-center px-4 py-16">
+        <p id="intro-title" className="sr-only">Opening Rishabh Negi’s portfolio</p>
+        <div role="progressbar" aria-labelledby="intro-title" aria-valuenow={progress} className="relative grid size-[clamp(136px,24vw,172px)] place-items-center">
+          <svg aria-hidden="true" viewBox="0 0 144 144" className="absolute inset-0 size-full" fill="none">
+            <circle cx="72" cy="72" r="63" stroke="var(--line)" strokeWidth="3" />
+            {progress > 0 && <circle cx="72" cy="72" r="63" pathLength="100" stroke="var(--blue)" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${progress} 100`} transform="rotate(-90 72 72)" />}
+            <g transform={`rotate(${progress * 3.6} 72 72)`}>
+              <circle cx="72" cy="9" r="4" fill="var(--blue)" className="opacity-70 [filter:blur(3px)]" />
+              <circle cx="72" cy="9" r="3.25" fill="var(--blue)" />
+              <circle cx="72" cy="9" r="1.25" fill="white" />
+            </g>
+          </svg>
+          <span aria-hidden="true" className="text-3xl leading-none font-medium tracking-tight tabular-nums">{progress}%</span>
         </div>
+        <button type="button" onClick={() => onFinish(true)} className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] inline-flex min-h-11 items-center gap-2 rounded-sm px-3 font-[family-name:var(--mono)] text-xs text-(--muted) underline-offset-4 hover:text-(--blue) hover:underline">Skip intro <Icon name="right" size={14} /></button>
       </div>
     </dialog>
   )
