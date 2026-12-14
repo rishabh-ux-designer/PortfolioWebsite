@@ -476,7 +476,7 @@ function Portfolio() {
         <section className="wrap hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow hero-label"><span className="label-dot" /> UX / PRODUCT DESIGNER <span className="label-divider" /> DELHI, INDIA</p>
-            <h1 id="hero-title">Design that<br />feels <em>human.</em></h1>
+            <h1 id="hero-title">Designing Experiences That <em>Matter.</em></h1>
             <p className="hero-intro">Hey, I’m Rishabh. I’m a product designer who looks at how people use things, where they get stuck, and what would make the experience easier.</p>
             <div className="hero-actions">
               <a className="primary-button" href={resume} download>Download CV <span className="sr-only">(PDF)</span><Icon name="download" size={17} /></a>
@@ -516,6 +516,144 @@ function Portfolio() {
   )
 }
 
+// A draggable, throwable ball that bounces around inside the blue contact section.
+function ContactBall() {
+  const ballRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const ball = ballRef.current
+    const area = ball?.parentElement
+    if (!ball || !area) return
+
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const gravity = 1900
+    const bounce = 0.78
+    let size = ball.offsetWidth
+    let x = 0, y = 0, vx = 0, vy = 0, angle = 0
+    let placed = false
+    let dragging = false
+    let visible = true
+    let restFor = 0
+    let frame = 0
+    let last = 0
+    let pointer = { id: -1, dx: 0, dy: 0 }
+    let trail: { x: number; y: number; t: number }[] = []
+
+    const draw = () => { ball.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${angle}rad)` }
+    const clamp = () => {
+      const maxX = area.clientWidth - size
+      const maxY = area.clientHeight - size
+      x = Math.min(Math.max(x, 0), Math.max(maxX, 0))
+      y = Math.min(Math.max(y, 0), Math.max(maxY, 0))
+    }
+    const place = () => {
+      size = ball.offsetWidth
+      if (!placed) {
+        x = area.clientWidth - size - Math.min(area.clientWidth * 0.08, 90)
+        y = 24
+        placed = true
+      }
+      clamp()
+      draw()
+    }
+
+    const step = (now: number) => {
+      frame = 0
+      if (!visible || dragging) return
+      const dt = Math.min((now - (last || now)) / 1000, 1 / 30)
+      last = now
+      const maxX = area.clientWidth - size
+      const maxY = area.clientHeight - size
+
+      vy += gravity * dt
+      x += vx * dt
+      y += vy * dt
+      angle += (vx * dt) / (size / 2)
+
+      if (x < 0) { x = 0; vx = Math.abs(vx) * bounce }
+      else if (x > maxX) { x = maxX; vx = -Math.abs(vx) * bounce }
+      if (y < 0) { y = 0; vy = Math.abs(vy) * bounce }
+      if (y > maxY) {
+        y = maxY
+        vy = -Math.abs(vy) * bounce
+        vx *= 0.92
+        if (Math.abs(vy) < 260) {
+          vy = 0
+          restFor += dt
+          // Keep the ball alive: hop again after a short rest.
+          if (restFor > 0.35) { vy = -(820 + Math.random() * 380); vx += (Math.random() - 0.5) * 160; restFor = 0 }
+        }
+      }
+      draw()
+      frame = requestAnimationFrame(step)
+    }
+    const start = () => { if (!still && !frame && visible && !dragging) { last = 0; frame = requestAnimationFrame(step) } }
+
+    const onDown = (event: globalThis.PointerEvent) => {
+      dragging = true
+      cancelAnimationFrame(frame); frame = 0
+      ball.setPointerCapture(event.pointerId)
+      const rect = ball.getBoundingClientRect()
+      pointer = { id: event.pointerId, dx: event.clientX - rect.left, dy: event.clientY - rect.top }
+      trail = [{ x: event.clientX, y: event.clientY, t: performance.now() }]
+      vx = vy = 0
+      ball.dataset.grabbed = ''
+    }
+    const onMove = (event: globalThis.PointerEvent) => {
+      if (!dragging || event.pointerId !== pointer.id) return
+      const rect = area.getBoundingClientRect()
+      x = event.clientX - rect.left - pointer.dx
+      y = event.clientY - rect.top - pointer.dy
+      clamp()
+      draw()
+      const t = performance.now()
+      trail.push({ x: event.clientX, y: event.clientY, t })
+      trail = trail.filter((point) => t - point.t < 100)
+    }
+    const onUp = (event: globalThis.PointerEvent) => {
+      if (!dragging || event.pointerId !== pointer.id) return
+      dragging = false
+      delete ball.dataset.grabbed
+      const first = trail[0]
+      const lastPoint = trail[trail.length - 1]
+      const span = first && lastPoint ? (lastPoint.t - first.t) / 1000 : 0
+      if (span > 0.016 && performance.now() - lastPoint.t < 80) {
+        vx = Math.max(-3200, Math.min(3200, (lastPoint.x - first.x) / span))
+        vy = Math.max(-3200, Math.min(3200, (lastPoint.y - first.y) / span))
+      }
+      restFor = 0
+      start()
+    }
+
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) start() })
+    const resize = new ResizeObserver(place)
+    observer.observe(area)
+    resize.observe(area)
+    ball.addEventListener('pointerdown', onDown)
+    ball.addEventListener('pointermove', onMove)
+    ball.addEventListener('pointerup', onUp)
+    ball.addEventListener('pointercancel', onUp)
+    place()
+    start()
+
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      resize.disconnect()
+      ball.removeEventListener('pointerdown', onDown)
+      ball.removeEventListener('pointermove', onMove)
+      ball.removeEventListener('pointerup', onUp)
+      ball.removeEventListener('pointercancel', onUp)
+    }
+  }, [])
+
+  return (
+    <div ref={ballRef} className="contact-ball" role="img" aria-label="A playful ball you can drag and throw around">
+      <span>GOOD DESIGN</span><PixelFlower /><span>GOOD COMPANY</span>
+    </div>
+  )
+}
+
 function ContactFooter() {
   const [copyStatus, setCopyStatus] = useState('')
 
@@ -541,10 +679,8 @@ function ContactFooter() {
           </div>
           <p className="copy-status" role="status">{copyStatus}</p>
         </div>
-        <div className="contact-stamp" aria-hidden="true">
-          <span>GOOD DESIGN</span><PixelFlower /><span>GOOD COMPANY</span>
-        </div>
       </div>
+      <ContactBall />
       <div className="wrap footer">
         <span>© {new Date().getFullYear()} Rishabh Negi</span>
         <a href="#top">Back to top <Icon name="up" size={15} /></a>
