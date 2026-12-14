@@ -94,7 +94,7 @@ export const projects: Project[] = [
     type: 'PRODUCT DESIGN / EDUCATION',
     title: 'AI Didi',
     summary: 'An always-available learning companion for school students, built around what they’re actually learning in class.',
-    cover: { kind: 'didi', alt: 'AI Didi, 24/7 Smart Companion & Educator. Two mobile screens show the learning home screen and a voice conversation about school updates.' },
+    cover: { kind: 'image', src: '/work/ai-didi.webp', alt: 'AI Didi, 24/7 Smart Companion & Educator. Two tilted mobile screens show the learning home screen and a voice conversation about school updates.', width: 1800, height: 1308 },
     role: 'Product Designer',
     focus: 'Product strategy, UI/UX design, end-to-end design',
     year: 2026,
