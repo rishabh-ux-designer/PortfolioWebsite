@@ -43,8 +43,18 @@ function PixelFlower({ className }: { className?: string }) {
 
 const introProgressDuration = 3100
 const introRevealDuration = 500
+const introSeenKey = 'rn-portfolio-intro-seen'
+
+// Plays once per browser session, and only on the home page.
 function shouldPlayIntro() {
-  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (new URLSearchParams(window.location.search).has('project') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  try {
+    if (sessionStorage.getItem(introSeenKey) === '1') return false
+    sessionStorage.setItem(introSeenKey, '1')
+  } catch {
+    // Without storage the intro simply plays on home loads.
+  }
+  return true
 }
 
 function PortfolioIntro({ onFinish }: { onFinish: (skipped?: boolean) => void }) {
