@@ -41,10 +41,10 @@ export function StudyDiagram({ src, alt, width, height, caption }: {
 }) {
   return (
     <figure className="study-diagram">
-      <a href={src} target="_blank" rel="noreferrer" aria-label={`Open ${caption.toLowerCase()} at full size in a new tab`}>
+      <a href={src} target="_blank" rel="noreferrer" aria-label={`View ${caption.toLowerCase()} full screen`}>
         <img src={src} alt={alt} width={width} height={height} loading="lazy" />
       </a>
-      <figcaption className="eyebrow">{caption} · Open full size</figcaption>
+      <figcaption className="eyebrow">{caption} · Click to enlarge</figcaption>
     </figure>
   )
 }

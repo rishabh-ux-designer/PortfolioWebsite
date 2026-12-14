@@ -214,8 +214,8 @@ export const kivoChapters = [
     id: 'user-flow', title: 'User Flow', className: chapterClass,
     body: (
       <div className="kivo-study kivo-flows">
-        <a className="kivo-shot" href={`${assetPathPrefix}/1b586.png`} target="_blank" rel="noreferrer"><ScreenImage file="1b586.png" alt="Employee travel request and expense claim flow. Open full-size diagram." /></a>
-        <a className="kivo-shot" href={`${assetPathPrefix}/7e9b5.png`} target="_blank" rel="noreferrer"><ScreenImage file="7e9b5.png" alt="Reporting manager and HR approval flow. Open full-size diagram." /></a>
+        <a className="kivo-shot" href={`${assetPathPrefix}/1b586.png`} target="_blank" rel="noreferrer"><ScreenImage file="1b586.png" alt="Employee travel request and expense claim flow.." /></a>
+        <a className="kivo-shot" href={`${assetPathPrefix}/7e9b5.png`} target="_blank" rel="noreferrer"><ScreenImage file="7e9b5.png" alt="Reporting manager and HR approval flow.." /></a>
       </div>
     ),
   },

@@ -284,7 +284,7 @@ const caseSections = [
   { id: 'next-steps', title: 'What I’d test next' },
 ] as const
 
-const lightboxImages = '.case-page article img:not(a img, button img, .project-card img)'
+const lightboxImages = ".case-page article img:not(button img, .project-card img, [aria-hidden='true'] img)"
 
 function ImageLightbox({ image, onClose }: { image: { src: string; alt: string }; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -317,8 +317,10 @@ function CaseStudy({ project }: { project: Project }) {
   const mainRef = useRef<HTMLElement>(null)
 
   const openImage = (target: EventTarget | null) => {
-    if (!(target instanceof HTMLImageElement) || !target.matches(lightboxImages) || target.width < 120) return false
-    setLightbox({ src: target.currentSrc || target.src, alt: target.alt })
+    // Images inside links (diagrams, screenshots) open here instead of in a new tab.
+    const image = target instanceof HTMLImageElement ? target : target instanceof Element ? target.closest('a')?.querySelector<HTMLImageElement>('img') : null
+    if (!image || !image.matches(lightboxImages) || image.width < 120) return false
+    setLightbox({ src: image.currentSrc || image.src, alt: image.alt })
     return true
   }
 
@@ -326,10 +328,12 @@ function CaseStudy({ project }: { project: Project }) {
   useEffect(() => {
     const images = [...(mainRef.current?.querySelectorAll<HTMLImageElement>(lightboxImages) ?? [])].filter((img) => img.width >= 120 || !img.complete)
     for (const img of images) {
+      img.dataset.zoomable = ''
+      // Linked images are already keyboard reachable through their link.
+      if (img.closest('a')) continue
       img.tabIndex = 0
       img.setAttribute('role', 'button')
       img.setAttribute('aria-label', `View full screen${img.alt ? `: ${img.alt}` : ''}`)
-      img.dataset.zoomable = ''
     }
   }, [project])
   // Pin the contents bar as an overlay and highlight the section being read.
@@ -400,7 +404,7 @@ function CaseStudy({ project }: { project: Project }) {
       ref={mainRef}
       className="case-page"
       tabIndex={-1}
-      onClick={(event) => { openImage(event.target) }}
+      onClick={(event) => { if (openImage(event.target)) event.preventDefault() }}
       onKeyDown={(event) => { if ((event.key === 'Enter' || event.key === ' ') && openImage(event.target)) event.preventDefault() }}
     >
       {lightbox && <ImageLightbox image={lightbox} onClose={() => setLightbox(null)} />}
