@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { didiStudy } from './AiDidiStudy'
 import KivoCover from './KivoCover'
+import ChatBot, { ChatIcon } from './ChatBot'
 import { kivoChapters } from './KivoStudy'
 import { nbfcStudy } from './NbfcStudy'
 import type { CaseChapter } from './StudyMedia'
@@ -596,6 +597,8 @@ export default function App() {
   const headerRef = useRef<HTMLElement>(null)
   const [showIntro, setShowIntro] = useState(shouldPlayIntro)
   const focusOnReveal = useRef(false)
+  const [chatOpen, setChatOpen] = useState(false)
+  const closeChat = useCallback(() => setChatOpen(false), [])
   useScrollMotion(!showIntro, project?.id)
   const finishIntro = useCallback((skipped = false) => {
     focusOnReveal.current = skipped
@@ -653,11 +656,17 @@ export default function App() {
             <a href={`${home}#experience`}>Experience</a>
             <a href="#contact">Contact</a>
           </nav>
-          <a href={resume} download className="header-action">Download résumé <span className="sr-only">(PDF)</span><Icon name="download" size={15} /></a>
+          <div className="header-tools">
+            <button type="button" className="header-action chat-trigger" aria-label="Ask AI about Rishabh" aria-expanded={chatOpen} onClick={() => setChatOpen((open) => !open)}>
+              <ChatIcon size={16} /><span>Ask AI</span>
+            </button>
+            <a href={resume} download className="header-action">Download résumé <span className="sr-only">(PDF)</span><Icon name="download" size={15} /></a>
+          </div>
         </div>
       </header>
       {project ? <CaseStudy project={project} /> : <Portfolio />}
       <ContactFooter />
+      <ChatBot open={chatOpen} onClose={closeChat} />
       {showIntro && <PortfolioIntro onFinish={finishIntro} />}
     </div>
   )
