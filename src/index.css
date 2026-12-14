@@ -782,6 +782,9 @@
   }
 
   [data-reveal='pending'] { opacity: 0; translate: 0 24px; }
+  [data-motion='pending'] { opacity: 0; translate: 0 32px; }
+  [data-motion='shown'] { animation: motion-rise 900ms cubic-bezier(0.16, 0.8, 0.24, 1) var(--motion-delay, 0ms) backwards; }
+  [data-motion]:focus-within { opacity: 1 !important; translate: none !important; }
   [data-reveal='shown'] { animation: card-rise 560ms cubic-bezier(0.18, 0.75, 0.28, 1) backwards; }
   [data-reveal]:focus-within { opacity: 1 !important; translate: none !important; }
 
@@ -804,4 +807,9 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
   .about-card-turn { transition: none; }
+}
+
+@keyframes motion-rise {
+  from { opacity: 0; translate: 0 32px; filter: blur(6px); }
+  to { opacity: 1; translate: none; filter: blur(0); }
 }

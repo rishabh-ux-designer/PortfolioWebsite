@@ -43,16 +43,8 @@ function PixelFlower({ className }: { className?: string }) {
 
 const introProgressDuration = 3100
 const introRevealDuration = 500
-const introSessionKey = 'rn-portfolio-ring-intro-seen'
-
 function shouldPlayIntro() {
-  const { search, hash } = window.location
-  if (new URLSearchParams(search).has('project') || hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
-  try {
-    return sessionStorage.getItem(introSessionKey) !== '1'
-  } catch {
-    return true
-  }
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
 function PortfolioIntro({ onFinish }: { onFinish: (skipped?: boolean) => void }) {
@@ -64,11 +56,6 @@ function PortfolioIntro({ onFinish }: { onFinish: (skipped?: boolean) => void })
     if (!dialog) return
 
     dialog.showModal()
-    try {
-      sessionStorage.setItem(introSessionKey, '1')
-    } catch {
-      // The intro still works when session storage is unavailable.
-    }
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const respectMotion = (event: MediaQueryListEvent) => { if (event.matches) onFinish() }
@@ -502,6 +489,43 @@ function ContactFooter() {
   )
 }
 
+const motionTargets = [
+  'h1', 'h2', 'h3', 'p', 'figure', 'li', 'img:not(figure img)', 'video:not(figure video)',
+  '.project-card', '.case-chapter > *', '.about-card', '.primary-button', '.copy-button',
+].map((selector) => `:is(main, footer) ${selector}`).join(', ')
+
+// Gives every content element a soft rise-in as it scrolls into view.
+function useScrollMotion(active: boolean, resetKey: unknown) {
+  useEffect(() => {
+    if (!active || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const targets = [...document.querySelectorAll<HTMLElement>(motionTargets)]
+      .filter((el) => !el.closest('[data-scroll-card], nav, [data-motion]') && !el.parentElement?.closest('[data-motion]'))
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting)
+      visible.forEach(({ target }, index) => {
+        const el = target as HTMLElement
+        el.style.setProperty('--motion-delay', `${Math.min(index, 5) * 80}ms`)
+        el.setAttribute('data-motion', 'shown')
+        observer.unobserve(el)
+      })
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
+
+    for (const el of targets) {
+      el.setAttribute('data-motion', 'pending')
+      observer.observe(el)
+    }
+
+    return () => {
+      observer.disconnect()
+      for (const el of targets) {
+        el.removeAttribute('data-motion')
+        el.style.removeProperty('--motion-delay')
+      }
+    }
+  }, [active, resetKey])
+}
+
 export default function App() {
   const projectId = new URLSearchParams(window.location.search).get('project')
   const project = projects.find(({ id }) => id === projectId)
@@ -509,6 +533,7 @@ export default function App() {
   const headerRef = useRef<HTMLElement>(null)
   const [showIntro, setShowIntro] = useState(shouldPlayIntro)
   const focusOnReveal = useRef(false)
+  useScrollMotion(!showIntro, project?.id)
   const finishIntro = useCallback((skipped = false) => {
     focusOnReveal.current = skipped
     setShowIntro(false)
