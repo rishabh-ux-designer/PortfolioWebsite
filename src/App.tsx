@@ -252,7 +252,7 @@ function ProjectCard({ project, compact = false }: { project: Project; compact?:
       <div className="project-image">
         <ProjectArtwork cover={project.cover} lazy />
       </div>
-      <div className="project-info bg-[rgb(255,_255,_255)]">
+      <div className="project-info bg-(--card-surface)">
         <div className="project-topline eyebrow">
           <span className="project-index">{project.number} /</span>
           <span>{project.type}</span>
