@@ -281,9 +281,54 @@ const caseSections = [
   { id: 'next-steps', title: 'What I’d test next' },
 ] as const
 
+const lightboxImages = '.case-page article img:not(a img, button img, .project-card img)'
+
+function ImageLightbox({ image, onClose }: { image: { src: string; alt: string }; onClose: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="lightbox"
+      aria-label={image.alt || 'Image preview'}
+      onCancel={(event) => { event.preventDefault(); onClose() }}
+      onClick={(event) => { if (event.target !== event.currentTarget.querySelector('img')) onClose() }}
+    >
+      <button type="button" className="lightbox-close" onClick={onClose} aria-label="Close image"><Icon name="close" size={20} /></button>
+      <img src={image.src} alt={image.alt} />
+    </dialog>
+  )
+}
+
 function CaseStudy({ project }: { project: Project }) {
   const relatedProjects = projects.filter(({ id }) => id !== project.id).slice(0, 4)
   const study = project.study
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null)
+  const mainRef = useRef<HTMLElement>(null)
+
+  const openImage = (target: EventTarget | null) => {
+    if (!(target instanceof HTMLImageElement) || !target.matches(lightboxImages) || target.width < 120) return false
+    setLightbox({ src: target.currentSrc || target.src, alt: target.alt })
+    return true
+  }
+
+  // Make article images reachable and operable from the keyboard.
+  useEffect(() => {
+    const images = [...(mainRef.current?.querySelectorAll<HTMLImageElement>(lightboxImages) ?? [])].filter((img) => img.width >= 120 || !img.complete)
+    for (const img of images) {
+      img.tabIndex = 0
+      img.setAttribute('role', 'button')
+      img.setAttribute('aria-label', `View full screen${img.alt ? `: ${img.alt}` : ''}`)
+      img.dataset.zoomable = ''
+    }
+  }, [project])
   const fullStudy = study === 'didi' ? didiStudy : study === 'nbfc' ? nbfcStudy : undefined
   const sections: CaseChapter[] = typeof study === 'string' ? fullStudy?.chapters ?? kivoChapters : caseSections.flatMap<CaseChapter>(({ id, title }) => {
     const content = study[id]
@@ -307,7 +352,15 @@ function CaseStudy({ project }: { project: Project }) {
   })
 
   return (
-    <main id="main" className="case-page" tabIndex={-1}>
+    <main
+      id="main"
+      ref={mainRef}
+      className="case-page"
+      tabIndex={-1}
+      onClick={(event) => { openImage(event.target) }}
+      onKeyDown={(event) => { if ((event.key === 'Enter' || event.key === ' ') && openImage(event.target)) event.preventDefault() }}
+    >
+      {lightbox && <ImageLightbox image={lightbox} onClose={() => setLightbox(null)} />}
       <article className="wrap case-article" aria-labelledby="case-title">
         <div className="case-bar">
           <a className="case-back" href="./#work"><Icon name="left" size={17} /> Back to work</a>

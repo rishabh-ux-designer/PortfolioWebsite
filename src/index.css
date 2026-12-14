@@ -812,3 +812,65 @@
   from { opacity: 0; translate: 0 32px; filter: blur(6px); }
   to { opacity: 1; translate: none; filter: blur(0); }
 }
+
+/* Full-screen image viewer */
+[data-zoomable] { cursor: zoom-in; }
+[data-zoomable]:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(72px, 10vh, 96px) clamp(12px, 4vw, 48px) clamp(16px, 4vh, 40px);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: zoom-out;
+}
+.lightbox::backdrop {
+  background: color-mix(in srgb, var(--paper) 45%, transparent);
+  backdrop-filter: blur(22px) saturate(1.1);
+  -webkit-backdrop-filter: blur(22px) saturate(1.1);
+}
+.lightbox > img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 30px 80px -20px rgb(20 24 60 / 0.35);
+  cursor: default;
+}
+.lightbox-close {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 6px 20px -8px rgb(20 24 60 / 0.35);
+  transition: scale 220ms cubic-bezier(0.2, 0.75, 0.3, 1), background-color 180ms ease, color 180ms ease;
+}
+.lightbox-close:hover, .lightbox-close:focus-visible { scale: 1.18; background: var(--blue); color: white; }
+.lightbox-close:active { scale: 1.05; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox[open] { animation: lightbox-fade 280ms ease-out; }
+  .lightbox[open]::backdrop { animation: lightbox-fade 280ms ease-out; }
+  .lightbox[open] > img { animation: lightbox-zoom 380ms cubic-bezier(0.16, 0.8, 0.24, 1); }
+}
+@keyframes lightbox-fade { from { opacity: 0; } }
+@keyframes lightbox-zoom { from { opacity: 0; scale: 0.94; } }
