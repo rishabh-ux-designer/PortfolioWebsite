@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Pointer
 import { didiStudy } from './AiDidiStudy'
 import KivoCover from './KivoCover'
 import ChatBot, { ChatIcon } from './ChatBot'
+import WorkCard from './WorkShowcase'
 import { kivoChapters } from './KivoStudy'
 import { nbfcStudy } from './NbfcStudy'
 import type { CaseChapter } from './StudyMedia'
@@ -537,7 +538,21 @@ function Portfolio() {
             <p>Here are some real-world projects I've worked on, where I identified usability problems and improved the overall user experience.</p>
           </div>
           <div className="project-list">
-            {projects.map((project) => <ProjectCard key={project.id} project={project} />)}
+            {projects.map((project) => (
+              <WorkCard
+                key={project.id}
+                id={project.id}
+                fallbackTitle={project.title}
+                fallbackSubtitle={project.type}
+                fallbackDescription={project.summary}
+                role={project.role}
+                scope={project.focus}
+                year={project.year}
+                href={projectHref(project)}
+                alt={project.cover.alt}
+                art={<ProjectArtwork cover={project.cover} lazy />}
+              />
+            ))}
           </div>
         </section>
 
