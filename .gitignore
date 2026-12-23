@@ -3,6 +3,8 @@ dist/
 build/
 .cache/
 .env*
+# Keep the workspace's local npm configuration out of Git.
+/.npmrc
 .vite/
 vite.config.*.timestamp-*
 *.tsbuildinfo
