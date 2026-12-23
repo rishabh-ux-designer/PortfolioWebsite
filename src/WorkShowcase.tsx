@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ComponentType, type PointerEvent, type ReactNode } from 'react'
 import DidiCollage from './cards/DidiCollage'
 import EchoCollage from './cards/EchoCollage'
 import HelprCollage from './cards/HelprCollage'
@@ -80,7 +80,7 @@ function ScaledStage({ children, label }: { children: ReactNode; label: string }
   return (
     <div ref={frameRef} className="work-stage" role="img" aria-label={label} style={{ height: stage.height * scale }}>
       <div aria-hidden="true" className="work-stage-inner" style={{ width: stage.width, height: stage.height, transform: `scale(${scale})` }}>
-        <div className="work-zoom">{children}</div>
+        {children}
       </div>
     </div>
   )
@@ -97,10 +97,23 @@ type WorkCardProps = {
   href: string
   alt: string
   /** Artwork used when a project has no hand-built collage. */
+  arrow: ReactNode
   art: ReactNode
 }
 
-export default function WorkCard({ id, fallbackTitle, fallbackSubtitle, fallbackDescription, role, scope, year, href, alt, art }: WorkCardProps) {
+function followPointer({ currentTarget, clientX, clientY, pointerType }: PointerEvent<HTMLElement>) {
+  if (pointerType === 'touch') return
+  const bounds = currentTarget.getBoundingClientRect()
+  currentTarget.style.setProperty('--drift-x', `${(clientX - bounds.left) / bounds.width - 0.5}`)
+  currentTarget.style.setProperty('--drift-y', `${(clientY - bounds.top) / bounds.height - 0.5}`)
+}
+
+function resetPointer({ currentTarget }: PointerEvent<HTMLElement>) {
+  currentTarget.style.removeProperty('--drift-x')
+  currentTarget.style.removeProperty('--drift-y')
+}
+
+export default function WorkCard({ id, fallbackTitle, fallbackSubtitle, fallbackDescription, role, scope, year, href, alt, art, arrow }: WorkCardProps) {
   const content = cards[id]
   const Collage = content?.Collage
   const meta = [
@@ -110,23 +123,23 @@ export default function WorkCard({ id, fallbackTitle, fallbackSubtitle, fallback
   ]
 
   return (
-    <article className="work-card" data-scroll-card data-collage={content?.collage ?? 'left'} aria-labelledby={`work-${id}-title`}>
+    <article className="work-card" onPointerMove={followPointer} onPointerLeave={resetPointer} onPointerCancel={resetPointer} data-scroll-card data-collage={content?.collage ?? 'left'} aria-labelledby={`work-${id}-title`}>
       <div className="work-copy">
         <div className="work-intro">
           <header>
             <h3 id={`work-${id}-title`}>{content?.title ?? fallbackTitle}</h3>
-            <p className="work-subtitle">{content?.subtitle ?? fallbackSubtitle}</p>
+            <p className="work-subtitle eyebrow">{content?.subtitle ?? fallbackSubtitle}</p>
           </header>
-          <p className="work-description">{content?.description ?? fallbackDescription}</p>
+          <p className="case-summary">{content?.description ?? fallbackDescription}</p>
         </div>
-        <dl className="work-meta">
+        <dl className="case-meta work-meta">
           {meta.filter(([, value]) => value).map(([term, value]) => (
-            <div key={term}><dt>{term}</dt><dd>{value}</dd></div>
+            <div key={term}><dt className="eyebrow">{term}</dt><dd>{value}</dd></div>
           ))}
         </dl>
-        <a className="work-link" href={href}>
+        <a className="primary-button work-link" href={href} aria-label={`View case study: ${fallbackTitle}`}>
           View Case Study
-          <img src="/work/cards/arrow.svg" alt="" width="12" height="12" />
+          {arrow}
         </a>
       </div>
       <div className="work-art">

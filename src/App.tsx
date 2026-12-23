@@ -550,6 +550,7 @@ function Portfolio() {
                 year={project.year}
                 href={projectHref(project)}
                 alt={project.cover.alt}
+                arrow={<Icon name="diagonal" size={17} />}
                 art={<ProjectArtwork cover={project.cover} lazy />}
               />
             ))}
