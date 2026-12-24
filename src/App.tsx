@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { didiStudy } from './AiDidiStudy'
+import type { echoStudy as echoStudyData } from './EchoStudy'
 import KivoCover from './KivoCover'
 import ChatBot, { ChatIcon } from './ChatBot'
 import WorkCard from './WorkShowcase'
@@ -311,11 +312,20 @@ function ImageLightbox({ image, onClose }: { image: { src: string; alt: string }
   )
 }
 
-function CaseStudy({ project }: { project: Project }) {
+const EchoCaseStudy = lazy(async () => {
+  const { echoStudy } = await import('./EchoStudy')
+  return { default: ({ project }: { project: Project }) => <CaseStudy project={project} echoStudy={echoStudy} /> }
+})
+
+function CaseStudy({ project, echoStudy }: { project: Project; echoStudy?: typeof echoStudyData }) {
   const relatedProjects = projects.filter(({ id }) => id !== project.id).slice(0, 4)
   const study = project.study
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null)
   const mainRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (echoStudy) document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+  }, [echoStudy])
 
   const openImage = (target: EventTarget | null) => {
     // Images inside links (diagrams, screenshots) open here instead of in a new tab.
@@ -377,8 +387,10 @@ function CaseStudy({ project }: { project: Project }) {
     }
   }, [project])
 
+  const isEcho = project.id === 'iecho-feature'
   const fullStudy = study === 'didi' ? didiStudy : study === 'nbfc' ? nbfcStudy : undefined
-  const sections: CaseChapter[] = typeof study === 'string' ? fullStudy?.chapters ?? kivoChapters : caseSections.flatMap<CaseChapter>(({ id, title }) => {
+  const featuredStudy = isEcho ? echoStudy : fullStudy
+  const sections: CaseChapter[] = featuredStudy?.chapters ?? (typeof study === 'string' ? kivoChapters : caseSections.flatMap<CaseChapter>(({ id, title }) => {
     const content = study[id]
     if (!content) return []
 
@@ -397,7 +409,7 @@ function CaseStudy({ project }: { project: Project }) {
         </>
       ),
     }]
-  })
+  }))
 
   return (
     <main
@@ -409,7 +421,7 @@ function CaseStudy({ project }: { project: Project }) {
       onKeyDown={(event) => { if ((event.key === 'Enter' || event.key === ' ') && openImage(event.target)) event.preventDefault() }}
     >
       {lightbox && <ImageLightbox image={lightbox} onClose={() => setLightbox(null)} />}
-      <article className="wrap case-article" aria-labelledby="case-title">
+      <article className={`wrap case-article${isEcho ? ' echo-article' : ''}`} aria-labelledby="case-title">
         <div className="case-bar">
           <a className="case-back" href="./#work"><Icon name="left" size={17} /> Back to work</a>
           <span className="eyebrow">CASE STUDY / {project.number}</span>
@@ -417,20 +429,26 @@ function CaseStudy({ project }: { project: Project }) {
         <header className="case-header">
           <div className="case-intro">
             <p className="eyebrow">{project.type}</p>
-            <h1 id="case-title">{fullStudy?.title ?? project.title}</h1>
-            <p className="case-lead">{fullStudy?.tagline ?? project.summary}</p>
+            <h1 id="case-title">{featuredStudy?.title ?? project.title}</h1>
+            <p className="case-lead">{featuredStudy?.tagline ?? project.summary}</p>
             {fullStudy && <p className="case-summary" id="overview">{fullStudy.intro}</p>}
           </div>
           <dl className="case-meta">
             <div><dt className="eyebrow">ROLE</dt><dd>{project.role}</dd></div>
-            <div><dt className="eyebrow">FOCUS</dt><dd>{project.focus}</dd></div>
-            {project.year && <div><dt className="eyebrow">YEAR</dt><dd>{project.year}</dd></div>}
-            {project.timeframe && <div><dt className="eyebrow">TIMEFRAME</dt><dd>{project.timeframe}</dd></div>}
+            {isEcho ? <>
+              <div><dt className="eyebrow">TEAM</dt><dd>ECHO India</dd></div>
+              <div><dt className="eyebrow">TIMELINE</dt><dd>{project.timeframe}</dd></div>
+              <div><dt className="eyebrow">PLATFORM</dt><dd>Mobile and web</dd></div>
+            </> : <>
+              <div><dt className="eyebrow">FOCUS</dt><dd>{project.focus}</dd></div>
+              {project.year && <div><dt className="eyebrow">YEAR</dt><dd>{project.year}</dd></div>}
+              {project.timeframe && <div><dt className="eyebrow">TIMEFRAME</dt><dd>{project.timeframe}</dd></div>}
+            </>}
           </dl>
         </header>
         <figure className={`case-image case-image--${project.id}`}>
-          {fullStudy?.hero ?? <ProjectArtwork cover={project.cover} full />}
-          <figcaption className="eyebrow"><span>FIG. 01</span> {fullStudy?.caption ?? project.imageCaption ?? 'Illustrative project mockup'}</figcaption>
+          {featuredStudy?.hero ?? <ProjectArtwork cover={project.cover} full />}
+          <figcaption className="eyebrow"><span>FIG. 01</span> {featuredStudy?.caption ?? project.imageCaption ?? 'Illustrative project mockup'}</figcaption>
         </figure>
         <div className="case-detail">
           <nav className="case-contents" aria-label="Case study contents">
@@ -893,7 +911,11 @@ export default function App() {
           </div>
         </div>
       </header>
-      {project ? <CaseStudy project={project} /> : <Portfolio />}
+      {project?.id === 'iecho-feature' ? (
+        <Suspense fallback={<main id="main" className="wrap py-20" aria-busy="true"><h1>Echo India</h1></main>}>
+          <EchoCaseStudy project={project} />
+        </Suspense>
+      ) : project ? <CaseStudy project={project} /> : <Portfolio />}
       <ContactFooter />
       <ChatBot open={chatOpen} onClose={closeChat} />
       {showIntro && <PortfolioIntro onFinish={finishIntro} />}
