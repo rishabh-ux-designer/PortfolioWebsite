@@ -20,6 +20,7 @@ export default function ChatBot({ open, onClose }: { open: boolean; onClose: () 
   const inputRef = useRef<HTMLInputElement>(null)
   const nextId = useRef(1)
   const timer = useRef<number | undefined>(undefined)
+  const lastProject = useRef<string | undefined>(undefined)
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
@@ -42,7 +43,8 @@ export default function ChatBot({ open, onClose }: { open: boolean; onClose: () 
     setMessages((current) => [...current, { id: nextId.current++, from: 'user', text: question }])
     setDraft('')
     setTyping(true)
-    const reply = answer(question)
+    const reply = answer(question, lastProject.current)
+    if (reply.project) lastProject.current = reply.project
     timer.current = window.setTimeout(() => {
       setMessages((current) => [...current, { id: nextId.current++, from: 'bot', text: reply.text, reply }])
       setTyping(false)
