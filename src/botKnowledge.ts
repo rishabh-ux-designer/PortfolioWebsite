@@ -1,5 +1,5 @@
 export type BotLink = { label: string; href: string }
-export type BotReply = { text: string; links?: BotLink[]; followUps?: string[] }
+export type BotReply = { text: string; links?: BotLink[]; followUps?: string[]; project?: string }
 
 const email = 'rrishabnegi567@gmail.com'
 const linkedin = 'https://www.linkedin.com/in/rishabh-negi-687949262/'
@@ -76,46 +76,6 @@ const intents: Intent[] = [
     },
   },
   {
-    keywords: ['didi', 'ai didi', 'learning assistant', 'uolo ai'],
-    reply: {
-      text: 'AI Didi is an AI chat assistant for school students. Rishabh designed it to give instant doubt resolution, revision and practice support, with school updates and a voice conversation mode.\n\nImpact: simplified AI-assisted learning, improved engagement and enabled personalized support.',
-      links: [projectLinks.didi],
-      followUps: ['Show case studies', 'What are his skills?'],
-    },
-  },
-  {
-    keywords: ['helpr', 'help r', 'maid', 'hiring app'],
-    reply: {
-      text: 'Help R. is a maid hiring app Rishabh designed solo. It replaces manual word-of-mouth hiring with a secure way to discover, compare and hire maids.\n\nImpact: hiring efficiency improved by 80% and manual search effort was removed.',
-      links: [projectLinks.helpr],
-      followUps: ['Show case studies', 'Tell me about AI Didi'],
-    },
-  },
-  {
-    keywords: ['echo', 'iecho', 'conversation', 'discussion', 'doctor', 'healthcare'],
-    reply: {
-      text: 'At ECHO India, Rishabh designed the end-to-end Discussion feature for doctors and patients across mobile and desktop. He ran user research, card sorting and stakeholder workshops, then iterated through usability testing.\n\nHe redesigned conversations as a feed so doctors\' discussions stay on the platform instead of WhatsApp, which increased discussion visibility and reduced navigation effort.',
-      links: [projectLinks.echo],
-      followUps: ['Show case studies', 'Work experience'],
-    },
-  },
-  {
-    keywords: ['kivo', 'travel', 'expense', 'hrms', 'resignation', 'w3villa'],
-    reply: {
-      text: 'At W3villa Technologies, Rishabh migrated the entire product design from Adobe XD to Figma and built a scalable design system. He designed the Kivo.ai Travel feature for employee travel expenses, with dashboards for requests, bills and approvals, and the HRMS Resignation feature.',
-      links: [projectLinks.kivo],
-      followUps: ['Show case studies', 'Work experience'],
-    },
-  },
-  {
-    keywords: ['nbfc', 'sofia', 'kyc', 'document', 'finance', 'loan'],
-    reply: {
-      text: 'The NBFC Document Collection Portal covers document upload, a KYC application queue and a submission summary across mobile screens, designed to make document collection clear and quick.',
-      links: [projectLinks.nbfc],
-      followUps: ['Show case studies', 'What are his skills?'],
-    },
-  },
-  {
     keywords: ['warehouse', '70%', 'impact', 'result', 'achievement', 'achievements', 'metrics', 'proud'],
     reply: {
       text: 'Some of Rishabh\'s results:\n\n• About 70% faster warehouse order processing after redesigning core workflows\n• 80% better hiring efficiency in the Help R. app\n• Moved a full product from Adobe XD to Figma with a scalable design system\n• Increased visibility of doctors\' discussions at ECHO India',
@@ -172,17 +132,140 @@ const intents: Intent[] = [
   },
 ]
 
-const fallback: BotReply = {
-  text: 'I can only answer questions about Rishabh and his work. Try one of these topics, or ask about his skills, experience, case studies, tools, education or contact details.',
-  followUps: starterSuggestions.slice(0, 5),
+type Facet = 'overview' | 'problem' | 'approach' | 'decisions' | 'outcome' | 'role'
+type ProjectKnowledge = {
+  id: string
+  name: string
+  aliases: string[]
+  facts: Record<Facet, string>
 }
+
+// Short, case-study-based facts. Every project answers each question differently.
+const knowledge: ProjectKnowledge[] = [
+  {
+    id: 'ai-didi',
+    name: 'AI Didi',
+    aliases: ['didi', 'ai didi', 'learning assistant', 'learning companion'],
+    facts: {
+      overview: 'AI Didi is a 24/7 AI learning companion for KG to 12 students and their parents at Uolo. It resolves doubts, explains homework and keeps families up to date with school activity, through chat and voice.',
+      problem: 'Students lacked help that knew what their teacher covered that day, felt shy to ask in class, could not reach teachers or parents late at night, and found revision tedious.',
+      approach: 'Rishabh mapped the flow from app or link entry to the main learning features, then moved from hand sketches through two rounds of wireframes to the final interface, iterating on testing and feedback from the PM and CEO.',
+      decisions: 'Key decisions after feedback: accessibility and readability (font size, calmer backgrounds), personalization such as theme choices and account switching, and progress tracking with a Continue Learning prompt.',
+      outcome: 'It simplified AI-assisted learning, lifted engagement and enabled personalized support. It lives in a platform with 10 lakh+ users and 15,000+ connected schools.',
+      role: 'Product Designer at Uolo Etech (2026): strategy, UI/UX, research and end-to-end design of the chat experience.',
+    },
+  },
+  {
+    id: 'nbfc',
+    name: 'NBFC Document Portal',
+    aliases: ['nbfc', 'sofia', 'kyc', 'loan', 'document collection', 'document portal'],
+    facts: {
+      overview: 'An AI-powered loan processing platform for an NBFC that lends to schools: a mobile app for field employees plus a web dashboard for the internal team.',
+      problem: 'Loan assessment was manual: KYC checks, credit scores, document collection and financial analysis. Staff spent ages reading fee receipts to work out school income, so processing and tracking were slow.',
+      approach: 'Rishabh designed two connected experiences. Field employees create applications and upload documents on mobile; the internal team reviews KYC and documents in the web portal, and corrections flow back to the app. He went from low-fidelity wireframes to high-fidelity explorations to the shipped design.',
+      decisions: 'Design choices centred on a clear application queue, document thumbnails with approve or reject actions, and fast resubmission when something needs fixing.',
+      outcome: 'Faster, trackable loan processing, and positive feedback from both field and internal colleagues, shared in performance reviews.',
+      role: 'Product Designer at Uolo Etech (2025 to 2026): strategy, UI/UX and user flows for mobile and web.',
+    },
+  },
+  {
+    id: 'helpr',
+    name: 'Help R. App',
+    aliases: ['help r', 'helpr', 'maid', 'domestic helper', 'hiring app'],
+    facts: {
+      overview: 'Help R. is a mobile app that connects households with trusted domestic helpers such as maids and cooks, built around monthly bookings.',
+      problem: 'Workers went door to door for jobs and faced late payments; households struggled to find dependable help and plan around absences.',
+      approach: 'Rishabh designed a two-sided platform: helpers register and build profiles, households search, compare and book directly, and payments are made more secure.',
+      decisions: 'Two decisions mattered most: let helpers create their own profiles so they can be discovered, and design for ongoing monthly bookings instead of one-off hires.',
+      outcome: 'Hiring efficiency improved by about 80% and manual search effort was removed.',
+      role: 'Solo designer (2024, about one month): problem solving, user research and user flows.',
+    },
+  },
+  {
+    id: 'iecho-feature',
+    name: 'ECHO India Conversations',
+    aliases: ['echo', 'iecho', 'echo india', 'conversation platform', 'conversations', 'discussion feature'],
+    facts: {
+      overview: 'The Discussion feature for iECHO, a learning platform for doctors in rural and low-resource areas, redesigned as a conversations feed.',
+      problem: 'The in-app discussions were hard to reach, so doctors made separate WhatsApp groups and conversations drifted away from the learning material.',
+      approach: 'Rishabh ran user research, card sorting and stakeholder workshops with doctors, then rebuilt discussions as a LinkedIn-style feed for browsing, posting and replying across programs.',
+      decisions: 'He made conversations easy to find, used a familiar feed pattern for posting and replying, and kept discussion and learning in one place.',
+      outcome: 'Discussions became more visible and took less navigation to reach, keeping doctors on the platform instead of WhatsApp.',
+      role: 'UX Designer at ECHO India (2024 to 2025, about one month for this feature): research, usability testing and UI design across mobile and desktop.',
+    },
+  },
+  {
+    id: 'kivo-travel',
+    name: 'Kivo.ai Travel',
+    aliases: ['kivo', 'travel', 'expense', 'hrms', 'reimbursement'],
+    facts: {
+      overview: 'A travel and expense feature inside Kivo.ai HRMS: employees request trips, get approvals and upload bills for reimbursement.',
+      problem: 'Approvals happened in WhatsApp with no log or control, and HR had to check every detail of each claim by hand, which left room for fake claims.',
+      approach: 'After interviewing reporting managers and HR, Rishabh added a dedicated Traveling section with dashboards for requests, bills and approvals, avoiding email for internal actions.',
+      decisions: 'Highlights are live tracking status, bill upload with verification, and a single approval trail for the reporting manager and HR.',
+      outcome: 'Transparent, trackable approvals in one system, with fewer fake claims and easier verification for HR.',
+      role: 'Junior UI/UX Designer at W3villa Technologies (2025): research and end-to-end UX for the feature.',
+    },
+  },
+]
+
+const facetWords: [Facet, string[]][] = [
+  ['problem', ['problem', 'challenge', 'issue', 'pain', 'struggle', 'why did']],
+  ['outcome', ['result', 'impact', 'outcome', 'success', 'metric', 'achieve', 'how did it go']],
+  ['decisions', ['decision', 'feature', 'highlight', 'key design', 'standout']],
+  ['approach', ['approach', 'process', 'how did', 'how he', 'solution', 'solve', 'method', 'steps']],
+  ['role', ['role', 'responsib', 'contribution', 'what did he do', 'his part', 'scope', 'duration', 'how long']],
+  ['overview', ['about', 'overview', 'what is', 'tell me', 'explain', 'describe', 'summary']],
+]
+
+const facetChips: Record<Facet, string> = {
+  overview: 'what is it about?',
+  problem: 'what was the problem?',
+  approach: 'how did he approach it?',
+  decisions: 'key design decisions',
+  outcome: 'what was the impact?',
+  role: 'what was his role?',
+}
+
+const detectFacet = (q: string) => facetWords.find(([, words]) => words.some((word) => q.includes(word)))?.[0]
+
+const detectProject = (q: string) =>
+  knowledge.find(({ aliases }) => aliases.some((alias) => q.includes(` ${alias} `) || (alias.length > 4 && q.includes(alias))))
+
+function projectReply(project: ProjectKnowledge, facet: Facet): BotReply {
+  // Offer the next unexplored questions for this same project.
+  const order: Facet[] = ['problem', 'approach', 'outcome', 'decisions', 'role']
+  const next = order.filter((key) => key !== facet).slice(0, 3)
+  return {
+    project: project.id,
+    text: project.facts[facet],
+    links: [{ label: `Open ${project.name} case study`, href: `./?project=${project.id}` }],
+    followUps: [...next.map((key) => `${project.name}: ${facetChips[key]}`), 'Show case studies'],
+  }
+}
+
+const fallbacks: BotReply[] = [
+  { text: 'I am not sure about that one. I know Rishabh\'s background, skills, tools, jobs and all five case studies, so try asking about one of those.', followUps: ['Introduce Rishabh', 'Show case studies', 'What are his skills?', 'How can I contact him?'] },
+  { text: 'That is outside what I know about Rishabh. I can walk you through any project, such as the problem, approach and impact, or his experience and skills.', followUps: ['Tell me about AI Didi', 'Work experience', 'Tools he uses'] },
+]
+let fallbackIndex = 0
 
 const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9%é\s.]/g, ' ').replace(/\s+/g, ' ').trim()
 
-export function answer(question: string): BotReply {
+/** Answers a question; `lastProject` lets follow-ups like "what was the impact?" stay on topic. */
+export function answer(question: string, lastProject?: string): BotReply {
   const q = ` ${normalize(question)} `
-  let best: { score: number; reply: BotReply } | undefined
+  const mentioned = detectProject(q)
+  const facet = detectFacet(q)
+  const project = mentioned ?? (facet && facet !== 'overview' && !/\b(rishabh|he|his)\b.*\b(skill|tool)/.test(q) ? knowledge.find(({ id }) => id === lastProject) : undefined)
 
+  if (project) return projectReply(project, facet ?? 'overview')
+
+  if (facet && facet !== 'overview' && /\b(project|case study|it|this)\b/.test(q)) {
+    return { text: 'Which project do you mean? Pick one and I will answer for that case study.', followUps: knowledge.map(({ name }) => `${name}: ${facetChips[facet].toLowerCase()}`) }
+  }
+
+  let best: { score: number; reply: BotReply } | undefined
   for (const { keywords, reply } of intents) {
     let score = 0
     for (const keyword of keywords) {
@@ -192,5 +275,5 @@ export function answer(question: string): BotReply {
     if (score > (best?.score ?? 0)) best = { score, reply }
   }
 
-  return best?.reply ?? fallback
+  return best?.reply ?? fallbacks[fallbackIndex++ % fallbacks.length]
 }
