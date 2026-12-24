@@ -2,6 +2,7 @@
 @import 'tailwindcss';
 @import './kivo.css';
 @import './uolo-study.css';
+@import './echo-study.css';
 
 @font-face {
   font-family: 'IBM Plex Mono:Medium';
@@ -377,16 +378,15 @@
 .project-card--kivo-travel .project-image { display: grid; place-items: center; aspect-ratio: 1200 / 873; background: #22283e; }
 .project-card--helpr .project-image { display: grid; place-items: center; aspect-ratio: 1200 / 872; background: #a6b8b9; }
 .project-image > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.project-image > img { transition: transform 900ms cubic-bezier(0.22, 0.61, 0.36, 1); }
-.project-card:hover .project-image > img { transform: scale(1.04); }
+
 .project-card--ai-didi .project-image { background: #fbfcff; }
 .project-card--helpr .project-image > img { position: static; height: auto; aspect-ratio: 1200 / 872; object-fit: cover; object-position: top; }
 .project-info { display: grid; grid-template-rows: auto 1fr auto; gap: clamp(22px, 3vw, 46px); min-width: 0; padding: clamp(24px, 4.1vw, 60px); }
 .project-topline { display: flex; gap: 11px; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--project-rule); color: var(--project-accent); }
 .project-index { flex: 0 0 auto; }
 .project-copy { align-self: center; }
-.project-info h3 { font-size: clamp(2.4rem, 4.55vw, 5rem); line-height: 0.97; letter-spacing: -0.077em; font-weight: 700; overflow-wrap: anywhere; }
-.project-list .project-copy > h3 {
+.project-info h3, .work-copy h3 { font-size: clamp(2.4rem, 4.55vw, 5rem); line-height: 0.97; letter-spacing: -0.077em; font-weight: 700; overflow-wrap: anywhere; }
+.project-list .project-copy > h3, .work-copy h3 {
   font-size: clamp(2rem, 4.6vw, 3rem);
 }
 .project-description { max-width: 33ch; margin-top: 13px; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.16rem); line-height: 1.5; }
@@ -631,7 +631,7 @@
 .case-contents a:is(:hover, :focus-visible) { border-color: var(--blue); color: var(--blue); }
 .case-chapter { padding-block: clamp(32px, 5vw, 76px); border-top: 1px solid var(--line); scroll-margin-top: 18px; }
 .case-chapter h2 { font-size: 44px; margin-bottom: 12px; font-weight: 700; letter-spacing: -0.07em; line-height: 1.02; }
-.case-chapter p { max-width: 63ch; color: var(--muted); font-size: clamp(1rem, 1.34vw, 1.14rem); line-height: 1.65; }
+.case-chapter p:not(.echo-stage p) { max-width: 63ch; color: var(--muted); font-size: clamp(1rem, 1.34vw, 1.14rem); line-height: 1.65; }
 .case-decisions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 12px; margin-top: 21px; }
 .case-decisions li { padding: clamp(16px, 2.2vw, 30px); background: #efeee7; border-radius: 7px; }
 .case-decisions h3 { margin-bottom: 6px; font-size: 1.1rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; }
@@ -1081,3 +1081,45 @@ html:has(.case-page) { scroll-padding-top: 96px; }
 .case-contents a { flex-shrink: 0; white-space: nowrap; transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease; }
 .case-contents a[aria-current] { border-color: var(--blue); background: var(--blue); color: white; }
 @media (max-width: 560px) { .case-contents[data-stuck] p { display: none; } }
+
+/* Selected work shares the section gutter, case typography and primary action. */
+.work-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.48fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 96px);
+}
+.work-card + .work-card { padding-top: clamp(36px, 5vw, 76px); border-top: 1px solid var(--line); }
+.work-copy { display: grid; justify-items: start; gap: clamp(22px, 2.5vw, 36px); }
+.work-subtitle, .work-meta dt { color: var(--blue); text-transform: uppercase; }
+.work-subtitle { margin-top: 12px; }
+.work-meta { width: 100%; gap: 10px; }
+.work-meta > div { display: grid; grid-template-columns: 5rem 1fr; align-items: baseline; }
+.work-meta dd { margin: 0; }
+.work-art { min-width: 0; }
+.work-stage { position: relative; width: 100%; max-width: 774px; overflow: hidden; }
+.work-stage-inner { position: absolute; inset: 0 auto auto 0; transform-origin: top left; }
+.work-frame { overflow: hidden; border-radius: 14px; }
+.kivo-banner:not(.kivo-banner--full) :is(.kivo-banner-heading, .kivo-banner-credit, .kivo-banner-tag, .kivo-banner-cursor),
+.project-image .uolo-cover-copy { display: none; }
+.kivo-banner:not(.kivo-banner--full) .kivo-banner-screen { top: 212px; height: 590px; }
+.project-image .uolo-cover--nbfc .uolo-phone { translate: 0 -150px; }
+:root[data-theme='dark'] :is(.work-subtitle, .work-meta dt) { color: #8f9bff; }
+@media (min-width: 961px) {
+  .work-card[data-collage='left'] { grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr); }
+  .work-card[data-collage='left'] .work-art { order: -1; }
+}
+@media (max-width: 960px) {
+  .work-card { grid-template-columns: minmax(0, 1fr); }
+  .work-stage { margin-inline: auto; }
+}
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+  .work-layer, .work-frame .kivo-banner-screen {
+    --travel: 22px;
+    transform: translate3d(calc(var(--drift-x, 0) * var(--travel)), calc(var(--drift-y, 0) * var(--travel)), 0);
+    transition: transform 550ms cubic-bezier(0.2, 0.75, 0.3, 1);
+  }
+  .work-layer:nth-child(even) { --travel: 12px; }
+  .project-card { transition: translate 380ms ease, border-color 180ms ease; }
+  .project-card:hover { translate: 0 -4px; }
+}

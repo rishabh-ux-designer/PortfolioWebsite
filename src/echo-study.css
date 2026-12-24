@@ -1,0 +1,44 @@
+/* Exact product fonts are used only inside the Figma screen compositions. */
+@font-face { font-family: 'Montserrat:Bold'; src: url('https://static.figma.com/font/Montserrat_wght__2') format('woff2'); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Montserrat:Medium'; src: url('https://static.figma.com/font/Montserrat_wght__2') format('woff2'); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Montserrat:Regular'; src: url('https://static.figma.com/font/Montserrat_wght__2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Montserrat:SemiBold'; src: url('https://static.figma.com/font/Montserrat_wght__2') format('woff2'); font-style: normal; font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Work Sans:Medium'; src: url('https://static.figma.com/font/WorkSans_wght__2') format('woff2'); font-style: normal; font-weight: 500; font-display: swap; }
+
+.echo-article.case-article {
+  width: min(100% - var(--edge) * 2, 1080px);
+  --echo-panel: color-mix(in srgb, var(--line) 42%, var(--paper));
+  --echo-tint: color-mix(in srgb, var(--blue) 10%, var(--paper));
+  --echo-accent: var(--blue);
+}
+:root[data-theme='dark'] .echo-article {
+  --echo-accent: #aab4ff;
+}
+.echo-article .case-header { grid-template-columns: 1fr; gap: 24px; }
+.echo-article .case-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.echo-article .case-meta .eyebrow { font-size: 0.875rem; }
+.echo-article .case-chapter { display: grid; gap: 18px; }
+.echo-article .case-chapter h2 { margin: 0; font-size: clamp(2rem, 6vw, 44px); }
+.echo-accent { color: var(--echo-accent); }
+.echo-preview { container-type: inline-size; }
+.echo-stage {
+  width: 1080px;
+  color-scheme: light;
+  color: #222;
+  zoom: tan(atan2(100cqw, 1080px));
+}
+.echo-stage .echo-mock-label {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-weight: 500;
+}
+:root[data-theme='dark'] .echo-stage img { filter: none; }
+.echo-lightbox.lightbox { overflow: hidden; }
+.echo-lightbox .lightbox-close { z-index: 1; }
+.echo-preview-expanded { max-height: 100%; }
+.echo-preview-expanded .echo-stage { zoom: tan(atan2(max(720px, 100cqw), 1080px)); }
+html:has(.echo-lightbox[open]) { overflow: hidden; }
+
+@media (min-width: 680px) {
+  .echo-article .case-meta { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
