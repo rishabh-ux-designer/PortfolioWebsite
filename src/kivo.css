@@ -86,6 +86,8 @@
   overflow: hidden;
 }
 .kivo-banner-screen img { width: 100%; height: auto; }
+.kivo-banner--full .kivo-banner-screen { background: #20263e; }
+.kivo-banner--full .kivo-banner-screen img { height: 100%; object-fit: contain; }
 .kivo-banner-cursor { position: absolute; inset: 73.42% 78.8% 20.17% 17.57%; display: grid; place-items: center; }
 .kivo-banner-cursor > span { position: relative; width: 32.69px; height: 39.07px; transform: rotate(42.51deg) skewX(-12.57deg) scaleX(-1); }
 .kivo-banner-cursor img { position: absolute; left: -39.78%; top: 1.23%; max-width: none; }
@@ -103,15 +105,15 @@
 }
 
 .case-chapter.case-chapter--kivo h2 {
-  margin-bottom: clamp(16px, 2.5vw, 34px);
-  font: 500 28px / normal 'Poppins:Medium', var(--display);
-  letter-spacing: -0.84px;
+  margin-bottom: clamp(16px, 2vw, 24px);
+  font: 700 clamp(2rem, 4.5vw, 44px) / 1.08 var(--display);
+  letter-spacing: -0.06em;
 }
-.case-chapter.case-chapter--kivo-ui h2 { font: 600 32px / normal 'Poppins:SemiBold', var(--display); letter-spacing: -0.96px; }
+.case-chapter.case-chapter--kivo-ui h2 { font: 700 clamp(2rem, 4.5vw, 44px) / 1.08 var(--display); letter-spacing: -0.06em; }
 .kivo-study {
   container: kivo-study / inline-size;
   color: var(--ink);
-  font: 400 20px / 1.826 'Poppins:Regular', var(--display);
+  font: 400 0.9375rem / 1.65 var(--display);
   overflow-wrap: anywhere;
 }
 .case-chapter .kivo-study p { max-width: none; color: inherit; font: inherit; }
@@ -163,8 +165,7 @@
 .kivo-comparison figure:last-child figcaption, .kivo-application figure:last-child figcaption { margin-left: auto; }
 .kivo-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: clamp(10px, 1.5vw, 20px); }
 .kivo-shot { display: block; position: relative; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 7px; background: white; }
-.kivo-shot-base { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.kivo-shot--top .kivo-shot-base { height: auto; }
+.kivo-shot-base { display: block; width: 100%; height: auto; }
 .kivo-shot--request::after, .kivo-shot--modal::after, .kivo-shot--receipt::after { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / var(--kivo-dim)); }
 .kivo-shot--request { --kivo-dim: 7%; --overlay-left: 19.25%; --overlay-top: 16.62%; --overlay-width: 61.33%; }
 .kivo-shot--modal { --kivo-dim: 4%; --overlay-left: 19.52%; --overlay-top: 18.88%; --overlay-width: 56.65%; }
@@ -204,4 +205,6 @@
 @media (max-width: 720px) {
   .kivo-goals { grid-auto-flow: row; grid-template: auto / minmax(0, 1fr); }
   .kivo-comparison, .kivo-gallery { grid-template-columns: minmax(0, 1fr); }
+  .kivo-study :is(.kivo-comparison, .kivo-application) figure { display: flex; flex-direction: column; gap: 10px; }
+  .kivo-study :is(.kivo-comparison, .kivo-application) figcaption { order: 1; margin-bottom: 0; }
 }

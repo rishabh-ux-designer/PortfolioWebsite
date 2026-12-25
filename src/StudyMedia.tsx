@@ -11,27 +11,20 @@ export type FullStudy = {
   chapters: CaseChapter[]
 }
 
-type ArtworkLayer = {
-  src: string
-  box: [left: number, top: number, width: number, height: number]
-  className?: string
-}
-
-export default function StudyArtwork({ label, height, layers, lazy = false }: {
+export default function StudyArtwork({ label, screens, layout, lazy, background }: {
   label: string
-  height: number
-  layers: ArtworkLayer[]
+  screens: ReadonlyArray<readonly [src: string, alt: string]>
+  layout: 'phone' | 'desktop'
   lazy?: boolean
+  background?: string
 }) {
   return (
-    <div className="study-artwork" style={{ aspectRatio: `1074 / ${height}` }} role="img" aria-label={label}>
-      <div className="study-artwork-stage" aria-hidden="true">
-        {layers.map(({ src, box: [left, top, width, height], className }) => (
-          <div className={className} style={{ left, top, width, height }} key={`${left}:${top}`}>
-            <img src={src} alt="" loading={lazy ? 'lazy' : undefined} />
-          </div>
-        ))}
-      </div>
+    <div role="group" aria-label={label} style={background ? { backgroundColor: background } : undefined} className={`grid items-start gap-3 rounded-xl border border-(--line) bg-(--card-surface) p-3 sm:gap-5 sm:p-5 ${layout === 'phone' ? 'grid-cols-2 md:grid-cols-4' : 'grid-cols-1 sm:grid-cols-2'}`}>
+      {screens.map(([src, alt]) => (
+        <a href={src} key={src} className="block min-w-0 rounded-lg" aria-label={`Enlarge ${alt}`}>
+          <img src={src} alt={alt} className="block h-auto w-full rounded-lg object-contain" loading={lazy ? 'lazy' : undefined} decoding="async" />
+        </a>
+      ))}
     </div>
   )
 }
@@ -44,7 +37,6 @@ export function StudyDiagram({ src, alt, width, height, caption }: {
       <a href={src} target="_blank" rel="noreferrer" aria-label={`View ${caption.toLowerCase()} full screen`}>
         <img src={src} alt={alt} width={width} height={height} loading="lazy" />
       </a>
-      <figcaption className="eyebrow">{caption} · Click to enlarge</figcaption>
     </figure>
   )
 }

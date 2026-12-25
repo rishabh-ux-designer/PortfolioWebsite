@@ -56,10 +56,16 @@ export const nbfcStudy: FullStudy = {
   title: 'Sofia NBFC',
   tagline: 'AI-powered loan processing platform for an NBFC',
   intro: 'Designed an AI-powered loan processing platform for an NBFC that provides financial services to schools. The platform combines a mobile app for field employees with a centralized web dashboard to manage applicant onboarding, KYC verification, credit score checks, school document collection, and financial assessment. AI helps analyze previous-year fee receipts to estimate school revenue and support loan amount calculations.',
-  hero: <StudyArtwork label="Sofia NBFC web dashboard showing the application queue and a document review workspace" height={578} layers={[
-    { src: asset('7bd7420e0dfb1087.png'), box: [496, 161, 524, 455], className: 'nbfc-dashboard nbfc-dashboard--back' },
-    { src: asset('f22a943a50585efd.png'), box: [61.59, 54.05, 630.02, 589.87], className: 'nbfc-dashboard' },
-  ]} />,
+  hero: <a className="block w-full rounded-xl" href={asset('dashboard-composite.png')} aria-label="Enlarge the Sofia NBFC dashboard preview">
+    <img
+      className="block h-auto w-full rounded-xl object-contain"
+      src={asset('dashboard-composite.png')}
+      alt="Sofia NBFC dashboard showing the document review workspace in front of the application queue."
+      width={2148}
+      height={1156}
+      decoding="async"
+    />
+  </a>,
   caption: 'Sofia NBFC · Application tracking and document verification',
   chapters: [
     {
@@ -114,13 +120,12 @@ export const nbfcStudy: FullStudy = {
     },
     {
       id: 'mobile-experience', title: 'Mobile Experience',
-      body: <figure className="study-panel">
+      body: <figure className="study-panel case-media-first">
         <div className="nbfc-mobile-screens">
           {mobileScreens.map(([file, alt, height]) => (
             <div key={file}><img src={asset(file)} alt={alt} width="750" height={height} loading="lazy" /></div>
           ))}
         </div>
-        <figcaption className="eyebrow">Mobile experience · Field executive workflows</figcaption>
       </figure>,
     },
     {
@@ -140,16 +145,16 @@ export const nbfcStudy: FullStudy = {
     },
     {
       id: 'gallery', title: 'Product Screens',
-      body: <StudyArtwork label="Sofia NBFC screens for document verification, fee receipt analysis, KYC, borrower details, and rejected uploads" height={606} lazy layers={[
-        { src: asset('6f3cb1993b2fa8dd.png'), box: [31, 374.46, 391, 297] },
-        { src: asset('16ea3ce8ad4282bd.png'), box: [450.28, -110, 174, 377], className: 'study-artwork-phone nbfc-phone' },
-        { src: asset('3f27ba4952e2fb7f.png'), box: [450.28, 295.28, 174, 377], className: 'study-artwork-phone nbfc-phone' },
-        { src: asset('a3984377475621c3.png'), box: [652.92, 38.73, 174, 377], className: 'study-artwork-phone nbfc-phone' },
-        { src: asset('2d9dcef9037c88d9.png'), box: [652.92, 444.01, 174, 377], className: 'study-artwork-phone nbfc-phone' },
-        { src: asset('86b7a8ef6509a5f2.png'), box: [855.56, -80.25, 174, 377], className: 'study-artwork-phone nbfc-phone' },
-        { src: asset('a986e2639f24f8b8.png'), box: [855.56, 325.28, 174, 377], className: 'study-artwork-phone nbfc-phone' },
-        { src: asset('24cf718067e01733.png'), box: [31, 29.46, 391, 317] },
-      ]} />,
+      body: <div className="case-media-first grid gap-4">
+        <StudyArtwork label="Sofia NBFC web screens" layout="desktop" lazy background="rgb(239, 238, 231)" screens={[
+          [asset('24cf718067e01733.png'), 'Sofia NBFC web product screen 1'],
+          [asset('6f3cb1993b2fa8dd.png'), 'Sofia NBFC web product screen 2'],
+        ]} />
+        <StudyArtwork label="Sofia NBFC mobile screens" layout="phone" lazy background="rgb(239, 238, 231)" screens={[
+          '16ea3ce8ad4282bd.png', '3f27ba4952e2fb7f.png', 'a3984377475621c3.png',
+          '2d9dcef9037c88d9.png', '86b7a8ef6509a5f2.png', 'a986e2639f24f8b8.png',
+        ].map((file, index) => [asset(file), `Sofia NBFC mobile product screen ${index + 1}`])} />
+      </div>,
     },
   ],
 }

@@ -1,21 +1,10 @@
-import StudyArtwork, { StudyDiagram, StudyPersonas, type FullStudy } from './StudyMedia'
+import { StudyDiagram, StudyPersonas, type FullStudy } from './StudyMedia'
 
 const asset = (name: string) => `/assets/${name}`
 const icon = (name: string) => asset(`ai-didi-study/${name}.svg`)
 const check = asset('ai-didi-decisions/68072.svg')
 
-const didiHero = [
-  ['77afc.png', 45, -112.99, 169],
-  ['fa0ec.png', 45, 297.28, 170],
-  ['50844.png', 247.64, 38.73, 170],
-  ['77afc.png', 247.64, 447.01, 169],
-  ['55383.png', 450.28, -111.99, 170],
-  ['f9fc0.png', 450.28, 298.28, 170],
-  ['7cef6.png', 652.92, 39.01, 170],
-  ['55383.png', 652.92, 444.01, 170],
-  ['25c9d.png', 855.56, -79.99, 170],
-  ['ca5d5.png', 855.56, 325.01, 170],
-] as const
+const didiHero = asset('ai-didi-study/screen-composite.png')
 
 const problems = [
   ['Contextual disconnect', 'Standard tutoring tools lack awareness of the specific topics a teacher covered that day, making it harder to provide relevant help.'],
@@ -80,7 +69,16 @@ export const didiStudy: FullStudy = {
   title: 'AI Didi',
   tagline: 'The 24/7 Smart Companion & Educator',
   intro: 'AI Didi is an intelligent, empathetic educational companion designed for school students. Acting as a 24/7 digital tutor and friendly mentor, the platform integrates directly with school communication channels and curriculum materials. By knowing exactly what was taught in class on any given day, AI Didi provides highly contextual support—resolving doubts, offering detailed video explanations for homework, and accelerating learning through curriculum-aligned games.',
-  hero: <StudyArtwork label="AI Didi interface collage with onboarding, lesson review, light and dark home screens, voice chat and appearance settings" height={577.52} layers={didiHero.map(([src, x, y, w]) => ({ src: asset(src), box: [x + (174 - w) / 2, y, w, 377], className: 'study-artwork-phone' }))} />,
+  hero: <a className="block w-full rounded-xl" href={didiHero} aria-label="Enlarge the AI Didi screen preview">
+    <img
+      className="block h-auto w-full rounded-xl object-contain"
+      src={didiHero}
+      alt="AI Didi mobile screens showing lesson revision, school updates, chat, account switching, and appearance settings."
+      width={2148}
+      height={1156}
+      decoding="async"
+    />
+  </a>,
   caption: 'AI Didi · Learning, conversation, and personalization screens',
   chapters: [
     {

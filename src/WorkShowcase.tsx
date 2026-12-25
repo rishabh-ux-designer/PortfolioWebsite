@@ -86,6 +86,13 @@ function ScaledStage({ children, label }: { children: ReactNode; label: string }
   )
 }
 
+export function WorkArtwork({ id, label, children, homepage = false }: { id: string; label: string; children: ReactNode; homepage?: boolean }) {
+  const Collage = cards[id]?.Collage
+  return Collage
+    ? <ScaledStage label={label}>{Collage === EchoCollage ? <EchoCollage zeroSelectedImagePadding={homepage} /> : <Collage />}</ScaledStage>
+    : <div className="work-frame">{children}</div>
+}
+
 type WorkCardProps = {
   id: string
   fallbackTitle: string
@@ -115,7 +122,6 @@ function resetPointer({ currentTarget }: PointerEvent<HTMLElement>) {
 
 export default function WorkCard({ id, fallbackTitle, fallbackSubtitle, fallbackDescription, role, scope, year, href, alt, art, arrow }: WorkCardProps) {
   const content = cards[id]
-  const Collage = content?.Collage
   const meta = [
     ['Years', content?.years ?? String(year ?? '')],
     ['Role', content?.role ?? role],
@@ -143,7 +149,7 @@ export default function WorkCard({ id, fallbackTitle, fallbackSubtitle, fallback
         </a>
       </div>
       <div className="work-art">
-        {Collage ? <ScaledStage label={alt}><Collage /></ScaledStage> : <div className="work-frame">{art}</div>}
+        <WorkArtwork id={id} label={alt} homepage>{art}</WorkArtwork>
       </div>
     </article>
   )
