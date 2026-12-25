@@ -6,7 +6,7 @@ const imgImage20 = '/work/cards/iecho-4adfd9ba.webp'
 const imgImage18 = '/work/cards/iecho-8554f23c.webp'
 
 // Collage artwork for the iecho work card (designed on a 774 x 782 stage).
-export default function EchoCollage() {
+export default function EchoCollage({ zeroSelectedImagePadding = false }: { zeroSelectedImagePadding?: boolean } = {}) {
   return (
     <div className="content-stretch flex flex-col h-[782px] items-start justify-between relative shrink-0 w-[774px]">
       <div className="content-stretch flex gap-[20px] h-[374px] items-center max-h-[374px] overflow-clip relative rounded-[14px] shrink-0 w-full" data-name="Container">
@@ -19,7 +19,7 @@ export default function EchoCollage() {
                     <div className="flex-none rotate-[-0.46deg] skew-x-[-0.78deg] w-full">
                       <div className="aspect-[351/750] relative rounded-[10px] size-full" data-name="image 19">
                         <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-[10px]">
-                          <img alt="" loading="lazy" draggable={false} className="absolute h-[104%] left-0 max-w-none top-[-3.93%] w-full" src={imgImage19} />
+                          <img alt="" loading="lazy" draggable={false} className={`absolute h-[104%] left-0 max-w-none top-[-3.93%] w-full${zeroSelectedImagePadding ? ' p-0' : ''}`} src={imgImage19} />
                         </div>
                       </div>
                     </div>

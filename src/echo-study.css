@@ -6,7 +6,6 @@
 @font-face { font-family: 'Work Sans:Medium'; src: url('https://static.figma.com/font/WorkSans_wght__2') format('woff2'); font-style: normal; font-weight: 500; font-display: swap; }
 
 .echo-article.case-article {
-  width: min(100% - var(--edge) * 2, 1080px);
   --echo-panel: color-mix(in srgb, var(--line) 42%, var(--paper));
   --echo-tint: color-mix(in srgb, var(--blue) 10%, var(--paper));
   --echo-accent: var(--blue);
@@ -17,8 +16,8 @@
 .echo-article .case-header { grid-template-columns: 1fr; gap: 24px; }
 .echo-article .case-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .echo-article .case-meta .eyebrow { font-size: 0.875rem; }
-.echo-article .case-chapter { display: grid; gap: 18px; }
-.echo-article .case-chapter h2 { margin: 0; font-size: clamp(2rem, 6vw, 44px); }
+.echo-article .case-chapter { display: grid; gap: 24px; }
+.echo-article .case-chapter h2 { margin: 0; font-size: clamp(2rem, 4.5vw, 44px); }
 .echo-accent { color: var(--echo-accent); }
 .echo-preview { container-type: inline-size; }
 .echo-stage {
@@ -35,7 +34,7 @@
 :root[data-theme='dark'] .echo-stage img { filter: none; }
 .echo-lightbox.lightbox { overflow: hidden; }
 .echo-lightbox .lightbox-close { z-index: 1; }
-.echo-preview-expanded { max-height: 100%; }
+.echo-preview-expanded { max-height: 100%; scrollbar-width: none; }
 .echo-preview-expanded .echo-stage { zoom: tan(atan2(max(720px, 100cqw), 1080px)); }
 html:has(.echo-lightbox[open]) { overflow: hidden; }
 

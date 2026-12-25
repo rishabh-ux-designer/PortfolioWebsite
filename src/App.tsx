@@ -2,8 +2,9 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { didiStudy } from './AiDidiStudy'
 import type { echoStudy as echoStudyData } from './EchoStudy'
 import KivoCover from './KivoCover'
+import CharacterCard from './CharacterCard'
 import ChatBot, { ChatIcon } from './ChatBot'
-import WorkCard from './WorkShowcase'
+import WorkCard, { WorkArtwork } from './WorkShowcase'
 import { kivoChapters } from './KivoStudy'
 import { nbfcStudy } from './NbfcStudy'
 import type { CaseChapter } from './StudyMedia'
@@ -34,20 +35,28 @@ function Icon({ name, size = 18 }: { name: keyof typeof iconPaths; size?: number
   )
 }
 
-function PixelFlower({ className }: { className?: string }) {
+function PixelFlower({ className, showFace = true }: { className?: string; showFace?: boolean }) {
   return (
     <svg aria-hidden="true" className={className} viewBox="0 0 128 128" fill="none" shapeRendering="crispEdges">
       <path
         fill="currentColor"
         d="M54 4h20v8h6v18h10v-8h10v-8h12v8h8v12h-8v10h-8v10h18v20h-18v10h8v10h8v12h-8v8h-12v-8H90v-8H80v18h-6v8H54v-8h-6V98H38v8H28v8H16v-8H8V94h8V84h8V74H6V54h18V44h-8V34H8V22h8v-8h12v8h10v8h10V12h6z"
       />
-      <path fill="var(--flower-ink, #2025a3)" d="M45 51h8v12h-8zm30 0h8v12h-8zM45 72h8v7h22v-7h8v8h-7v7H52v-7h-7z" />
+      {showFace && <path fill="var(--flower-ink, #2025a3)" d="M45 51h8v12h-8zm30 0h8v12h-8zM45 72h8v7h22v-7h8v8h-7v7H52v-7h-7z" />}
     </svg>
   )
 }
 
-const introProgressDuration = 3100
-const introRevealDuration = 500
+const assetPathPrefix = '/assets'
+const imgLineGradient = `${assetPathPrefix}/0c4356b9816fad1c.png`
+const imgGlowDarkBlue = `${assetPathPrefix}/84f542e2dedbf915.png`
+const imgWhiteOverlay = `${assetPathPrefix}/31197d6b7eb20cb2.png`
+const imgGlowCircle = `${assetPathPrefix}/f4cbcb4992351c1e.png`
+const imgGlowWhite = `${assetPathPrefix}/206241fe7314374d.svg`
+
+const introDelay = 200
+const introProgressDuration = 3000
+const introRevealDuration = 400
 const introSeenKey = 'rn-portfolio-intro-seen'
 
 // Plays once per browser session, and only on the home page.
@@ -62,63 +71,75 @@ function shouldPlayIntro() {
   return true
 }
 
-function PortfolioIntro({ onFinish }: { onFinish: (skipped?: boolean) => void }) {
+function PortfolioIntro({ onFinish, caseTitle, ready = true }: { onFinish: () => void; caseTitle?: string; ready?: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const [progress, setProgress] = useState(0)
+  const [fading, setFading] = useState(false)
+  const delay = caseTitle ? 0 : introDelay
+  const progressDuration = caseTitle ? 600 : introProgressDuration
+  const revealDuration = caseTitle ? 180 : introRevealDuration
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
 
     dialog.showModal()
+    return () => dialog.close()
+  }, [])
 
+  useEffect(() => {
+    if (!ready) return
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const respectMotion = (event: MediaQueryListEvent) => { if (event.matches) onFinish() }
+    const respectMotion = (event: MediaQueryListEvent) => { if (event.matches && !caseTitle) onFinish() }
     motion.addEventListener('change', respectMotion)
-    let start: number | undefined
-    let finishTimer: number | undefined
-    const tick = (now: number) => {
-      start ??= now
-      const percentage = Math.min(100, Math.floor((now - start) / introProgressDuration * 100))
-      setProgress(percentage)
 
-      if (percentage < 100) frame = window.requestAnimationFrame(tick)
-      else finishTimer = window.setTimeout(onFinish, introRevealDuration)
-    }
-    let frame = window.requestAnimationFrame(tick)
+    const hold = motion.matches ? 200 : delay + progressDuration
+    const fadeTimer = window.setTimeout(() => setFading(true), hold)
+    const finishTimer = window.setTimeout(onFinish, hold + (motion.matches ? 0 : revealDuration))
 
     return () => {
-      window.cancelAnimationFrame(frame)
+      window.clearTimeout(fadeTimer)
       window.clearTimeout(finishTimer)
       motion.removeEventListener('change', respectMotion)
-      dialog.close()
     }
-  }, [onFinish])
+  }, [caseTitle, delay, onFinish, progressDuration, ready, revealDuration])
 
   return (
     <dialog
       ref={dialogRef}
       data-portfolio-intro=""
       aria-labelledby="intro-title"
-      onCancel={(event) => { event.preventDefault(); onFinish(true) }}
-      style={{ animationDuration: progress === 100 ? `${introRevealDuration}ms` : undefined }}
-      className={`fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-auto border-0 bg-(--paper) p-0 text-(--ink) backdrop:bg-transparent${progress === 100 ? ' motion-safe:animate-[intro-reveal_ease-out_both]' : ''}`}
+      onCancel={(event) => event.preventDefault()}
+      style={{ animationDuration: fading ? `${revealDuration}ms` : undefined }}
+      className={`fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-hidden border-0 bg-black p-0 text-white backdrop:bg-transparent${fading ? ' motion-safe:animate-[intro-reveal_ease-out_both]' : ''}`}
     >
-      <div className="relative grid min-h-full place-items-center px-4 py-16">
-        <p id="intro-title" className="sr-only">Opening Rishabh Negi’s portfolio</p>
-        <div role="progressbar" aria-labelledby="intro-title" aria-valuenow={progress} className="relative grid size-[clamp(136px,24vw,172px)] place-items-center">
-          <svg aria-hidden="true" viewBox="0 0 144 144" className="absolute inset-0 size-full" fill="none">
-            <circle cx="72" cy="72" r="63" stroke="var(--line)" strokeWidth="3" />
-            {progress > 0 && <circle cx="72" cy="72" r="63" pathLength="100" stroke="var(--blue)" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${progress} 100`} transform="rotate(-90 72 72)" />}
-            <g transform={`rotate(${progress * 3.6} 72 72)`}>
-              <circle cx="72" cy="9" r="4" fill="var(--blue)" className="opacity-70 [filter:blur(3px)]" />
-              <circle cx="72" cy="9" r="3.25" fill="var(--blue)" />
-              <circle cx="72" cy="9" r="1.25" fill="white" />
-            </g>
-          </svg>
-          <span aria-hidden="true" className="text-3xl leading-none font-medium tracking-tight tabular-nums">{progress}%</span>
+      <div className="relative grid min-h-full place-items-center px-4">
+        <p id="intro-title" className="sr-only">{caseTitle ? `Opening case study: ${caseTitle}` : 'Opening Rishabh Negi’s portfolio'}</p>
+        <div className="flex flex-col items-center justify-center">
+          <p aria-hidden="true" className="font-['Poppins:ExtraBold_Italic'] italic leading-[normal] text-[52px] text-white whitespace-nowrap mb-[-20px]">
+            RN
+          </p>
+          <div className="h-[121px] overflow-hidden relative w-[286px]" role="progressbar" aria-labelledby="intro-title">
+            <div className="absolute bg-[#191919] inset-[49.59%_0_48.76%_0]" />
+            <div className="rn-loader-fill absolute h-[120px] left-0 top-0 w-px motion-reduce:w-full" style={{ animationDelay: `${delay}ms`, animationDuration: `${progressDuration}ms` }}>
+              <div className="absolute h-[2px] left-0 right-0 top-[60px]">
+                <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgLineGradient} />
+              </div>
+              <div className="absolute blur-[4px] h-[10px] left-0 right-0 top-[56px]">
+                <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgGlowDarkBlue} />
+              </div>
+              <div className="absolute h-[4px] right-0 top-[59px] w-[128px]">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGlowWhite} />
+              </div>
+              <div className="absolute h-[2px] left-0 mix-blend-overlay right-0 top-[60px]">
+                <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgWhiteOverlay} />
+              </div>
+              <div className="absolute blur-[24px] right-0 rounded-[99px] size-[16px] top-[52px]">
+                <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[99px] size-full" src={imgGlowCircle} />
+              </div>
+              <div className="absolute bg-[#ffffff66] blur-[24px] mix-blend-overlay right-0 rounded-[99px] size-[16px] top-[52px]" />
+            </div>
+          </div>
         </div>
-        <button type="button" onClick={() => onFinish(true)} className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] inline-flex min-h-11 items-center gap-2 rounded-sm px-3 font-[family-name:var(--mono)] text-xs text-(--muted) underline-offset-4 hover:text-(--blue) hover:underline">Skip intro <Icon name="right" size={14} /></button>
       </div>
     </dialog>
   )
@@ -190,49 +211,92 @@ function AboutCard() {
   )
 }
 
-function HeroArtwork() {
-  function moveFlower({ currentTarget, pointerType, clientX, clientY }: PointerEvent<HTMLDivElement>) {
-    if (pointerType === 'touch') return
+const characterMessages = [
+  'hii',
+  'Welcome to my portfolio!',
+  'Scroll to explore more work.',
+  'Check out “Ask AI”!',
+] as const
 
-    const { left, top, width, height } = currentTarget.getBoundingClientRect()
-    if (!width || !height) return
+const firstCharacterMessage = { index: 0, length: 1, visible: true }
+const speechBubblePath = 'M44 8 216 17Q227 18 226 32L223 75Q222 91 208 91H45Q29 102 5 104 24 94 29 80L25 28Q24 8 44 8Z'
 
-    const x = Math.max(-1, Math.min(1, ((clientX - left) / width) * 2 - 1))
-    const y = Math.max(-1, Math.min(1, ((clientY - top) / height) * 2 - 1))
-    currentTarget.style.setProperty('--flower-x', `${x * 23}px`)
-    currentTarget.style.setProperty('--flower-y', `${y * 16}px`)
-    currentTarget.style.setProperty('--flower-angle', `${-10 + x * 14 - y * 4}deg`)
-  }
+function CharacterCloud({ introComplete }: { introComplete: boolean }) {
+  const cloudRef = useRef<HTMLElement>(null)
+  const [inView, setInView] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  const [message, setMessage] = useState(firstCharacterMessage)
+  const text = characterMessages[message.index]
 
-  function resetFlower({ currentTarget }: PointerEvent<HTMLDivElement>) {
-    currentTarget.style.removeProperty('--flower-x')
-    currentTarget.style.removeProperty('--flower-y')
-    currentTarget.style.removeProperty('--flower-angle')
-  }
+  useEffect(() => {
+    const cloud = cloudRef.current
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const updateMotion = () => setReducedMotion(motion.matches)
+    motion.addEventListener('change', updateMotion)
+
+    const observer = cloud && 'IntersectionObserver' in window
+      ? new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.6 })
+      : null
+    if (observer && cloud) observer.observe(cloud)
+    else setInView(true)
+
+    let leftTop = window.scrollY > 48
+    const onScroll = () => {
+      if (window.scrollY > 48) leftTop = true
+      if (window.scrollY <= 4 && leftTop) {
+        leftTop = false
+        setMessage({ ...firstCharacterMessage })
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+
+    return () => {
+      observer?.disconnect()
+      motion.removeEventListener('change', updateMotion)
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [])
+
+  const typing = message.visible && !reducedMotion && message.length < text.length
+
+  useEffect(() => {
+    if (!introComplete || !inView || (!message.visible && message.index === characterMessages.length - 1)) return
+
+    const [next, delay] = !message.visible
+      ? [{ index: message.index + 1, length: 1, visible: true }, 1500] as const
+      : typing
+        ? [{ ...message, length: message.length + 1 }, 58] as const
+        : [{ ...message, visible: false }, message.index === 0 ? 2100 : 2800] as const
+    const timer = window.setTimeout(() => setMessage(next), delay)
+
+    return () => window.clearTimeout(timer)
+  }, [inView, introComplete, message, typing])
 
   return (
-    <figure className="hero-figure" aria-label="A smiling lime-green pixel flower in a cobalt-blue desktop window">
-      <div className="art-window" aria-hidden="true" onPointerEnter={moveFlower} onPointerMove={moveFlower} onPointerLeave={resetFlower} onPointerCancel={resetFlower}>
-        <div className="window-bar">
-          <div className="window-lights"><i /><i /><i /></div>
-          <span>human_by_design.exe</span>
-          <Icon name="close" size={14} />
-        </div>
-        <div className="window-canvas">
-          <span className="canvas-label">FIG. 01<br />THE HUMAN ELEMENT</span>
-          <span className="canvas-coordinates">X: 064<br />Y: 064</span>
-          <svg className="canvas-guides" viewBox="0 0 500 350" preserveAspectRatio="none" fill="none">
-            <rect x="18" y="18" width="464" height="314" />
-            <ellipse cx="250" cy="175" rx="174" ry="109" transform="rotate(-14 250 175)" strokeDasharray="4 5" />
-            <ellipse cx="250" cy="175" rx="174" ry="109" transform="rotate(19 250 175)" />
-            <path d="M250 18v314M18 175h464M13 18h10m-5-5v10m459-5h10m-5-5v10M13 332h10m-5-5v10m459-5h10m-5-5v10" />
-            <path className="guide-sparks" d="M110 106v26m-13-13h26m-21-8 16 16m0-16-16 16m293 106v26m-13-13h26m-21-8 16 16m0-16-16 16M374 83v16m-8-8h16" />
-          </svg>
-          <div className="canvas-flower"><PixelFlower /></div>
-          <span className="canvas-render"><i /> SYSTEM: CURIOUS</span>
-        </div>
+    <figcaption ref={cloudRef} className="pointer-events-none absolute top-[2%] right-0 z-10 aspect-[234/112] w-[56%] min-w-36 max-w-56 text-(--ink)">
+      <div aria-hidden="true" className={`absolute inset-0 motion-safe:transition-opacity motion-safe:duration-150 ${message.visible ? 'opacity-100' : 'opacity-0'}`}>
+        <svg viewBox="0 0 234 112" className="absolute inset-0 h-full w-full overflow-visible" strokeLinejoin="round">
+          <path d={speechBubblePath} transform="translate(3 4)" className="fill-(--blue)" />
+          <path d={speechBubblePath} className="fill-(--card-surface) stroke-current" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <p className="absolute top-[14%] right-[9%] left-[16%] grid h-[66%] place-items-center text-center font-[family-name:var(--mono)] text-sm leading-tight font-medium">
+          <span>{reducedMotion ? text : text.slice(0, message.length)}{typing && <span className="ml-px inline-block h-[0.95em] w-px translate-y-[0.12em] bg-(--blue)" />}</span>
+        </p>
       </div>
-      <figcaption className="art-note"><span>01 / 01</span><span>A LITTLE MORE HUMAN <Icon name="spark" size={12} /></span></figcaption>
+      <span className="sr-only">{characterMessages.join(' ')}</span>
+    </figcaption>
+  )
+}
+
+function HeroArtwork({ introComplete }: { introComplete: boolean }) {
+  return (
+    <figure className="hero-figure relative min-[721px]:mt-9 min-[721px]:self-start">
+      <CharacterCloud introComplete={introComplete} />
+      <div className="w-[74%] max-[720px]:mx-auto max-[720px]:pt-10 min-[1200px]:w-[86%]">
+        <CharacterCard />
+      </div>
     </figure>
   )
 }
@@ -251,8 +315,10 @@ function ProjectArtwork({ cover, lazy, full }: { cover: Project['cover']; lazy?:
 function ProjectCard({ project, compact = false }: { project: Project; compact?: boolean }) {
   return (
     <article className={`project-card project-card--${project.id}`} data-scroll-card={compact ? undefined : true}>
-      <div className="project-image">
-        <ProjectArtwork cover={project.cover} lazy />
+      <div className="project-image project-image--home">
+        <WorkArtwork id={project.id} label={project.cover.alt}>
+          <ProjectArtwork cover={project.cover} lazy />
+        </WorkArtwork>
       </div>
       <div className="project-info bg-(--card-surface)">
         <div className="project-topline eyebrow">
@@ -286,7 +352,7 @@ const caseSections = [
   { id: 'next-steps', title: 'What I’d test next' },
 ] as const
 
-const lightboxImages = ".case-page article img:not(button img, .project-card img, [aria-hidden='true'] img)"
+const lightboxImages = ".case-page article img[alt]:not([alt=''], button img, .project-card img, [aria-hidden='true'] img)"
 
 function ImageLightbox({ image, onClose }: { image: { src: string; alt: string }; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -294,8 +360,12 @@ function ImageLightbox({ image, onClose }: { image: { src: string; alt: string }
   useLayoutEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
+    const trigger = document.activeElement
     dialog.showModal()
-    return () => dialog.close()
+    return () => {
+      dialog.close()
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true })
+    }
   }, [])
 
   return (
@@ -314,30 +384,35 @@ function ImageLightbox({ image, onClose }: { image: { src: string; alt: string }
 
 const EchoCaseStudy = lazy(async () => {
   const { echoStudy } = await import('./EchoStudy')
-  return { default: ({ project }: { project: Project }) => <CaseStudy project={project} echoStudy={echoStudy} /> }
+  return { default: ({ project, onReady }: { project: Project; onReady: () => void }) => <CaseStudy project={project} echoStudy={echoStudy} onReady={onReady} /> }
 })
 
-function CaseStudy({ project, echoStudy }: { project: Project; echoStudy?: typeof echoStudyData }) {
+const HelpRCaseStudy = lazy(async () => {
+  const { helpRChapters } = await import('./HelpRStudy')
+  return { default: ({ project, onReady }: { project: Project; onReady: () => void }) => <CaseStudy project={project} customChapters={helpRChapters} onReady={onReady} /> }
+})
+
+function CaseStudy({ project, echoStudy, customChapters, onReady }: { project: Project; echoStudy?: typeof echoStudyData; customChapters?: CaseChapter[]; onReady?: () => void }) {
   const relatedProjects = projects.filter(({ id }) => id !== project.id).slice(0, 4)
   const study = project.study
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null)
   const mainRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    if (echoStudy) document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
-  }, [echoStudy])
+    onReady?.()
+  }, [onReady])
 
   const openImage = (target: EventTarget | null) => {
     // Images inside links (diagrams, screenshots) open here instead of in a new tab.
     const image = target instanceof HTMLImageElement ? target : target instanceof Element ? target.closest('a')?.querySelector<HTMLImageElement>('img') : null
-    if (!image || !image.matches(lightboxImages) || image.width < 120) return false
+    if (!image || !image.matches(lightboxImages) || image.naturalWidth < 120) return false
     setLightbox({ src: image.currentSrc || image.src, alt: image.alt })
     return true
   }
 
   // Make article images reachable and operable from the keyboard.
   useEffect(() => {
-    const images = [...(mainRef.current?.querySelectorAll<HTMLImageElement>(lightboxImages) ?? [])].filter((img) => img.width >= 120 || !img.complete)
+    const images = [...(mainRef.current?.querySelectorAll<HTMLImageElement>(lightboxImages) ?? [])].filter((img) => img.naturalWidth >= 120 || !img.complete)
     for (const img of images) {
       img.dataset.zoomable = ''
       // Linked images are already keyboard reachable through their link.
@@ -353,6 +428,8 @@ function CaseStudy({ project, echoStudy }: { project: Project; echoStudy?: typeo
     if (!nav) return
     const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
     const targets = links.map((link) => document.getElementById(link.hash.slice(1)))
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const detail = nav.parentElement
     let frame = 0
     let active = -1
 
@@ -372,25 +449,42 @@ function CaseStudy({ project, echoStudy }: { project: Project; echoStudy?: typeo
       })
       const list = links[current]?.closest('ul')
       const link = links[current]
-      if (list && link && list.scrollWidth > list.clientWidth) list.scrollTo({ left: link.offsetLeft - list.clientWidth / 2 + link.offsetWidth / 2, behavior: 'smooth' })
+      if (list && link && list.scrollWidth > list.clientWidth && !list.contains(document.activeElement)) {
+        const item = link.getBoundingClientRect()
+        const viewport = list.getBoundingClientRect()
+        if (item.left < viewport.left || item.right > viewport.right) {
+          list.scrollTo({
+            left: list.scrollLeft + item.left - viewport.left + (item.width - list.clientWidth) / 2,
+            behavior: motion.matches ? 'instant' : 'smooth',
+          })
+        }
+      }
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
+    const measure = () => {
+      detail?.style.setProperty('--case-nav-height', `${nav.offsetHeight}px`)
+      schedule()
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(nav)
+    measure()
 
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
-    update()
     return () => {
+      observer.disconnect()
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
       cancelAnimationFrame(frame)
       nav.removeAttribute('data-stuck')
+      detail?.style.removeProperty('--case-nav-height')
     }
   }, [project])
 
   const isEcho = project.id === 'iecho-feature'
   const fullStudy = study === 'didi' ? didiStudy : study === 'nbfc' ? nbfcStudy : undefined
   const featuredStudy = isEcho ? echoStudy : fullStudy
-  const sections: CaseChapter[] = featuredStudy?.chapters ?? (typeof study === 'string' ? kivoChapters : caseSections.flatMap<CaseChapter>(({ id, title }) => {
+  const sections: CaseChapter[] = customChapters ?? featuredStudy?.chapters ?? (typeof study === 'string' ? kivoChapters : caseSections.flatMap<CaseChapter>(({ id, title }) => {
     const content = study[id]
     if (!content) return []
 
@@ -421,7 +515,7 @@ function CaseStudy({ project, echoStudy }: { project: Project; echoStudy?: typeo
       onKeyDown={(event) => { if ((event.key === 'Enter' || event.key === ' ') && openImage(event.target)) event.preventDefault() }}
     >
       {lightbox && <ImageLightbox image={lightbox} onClose={() => setLightbox(null)} />}
-      <article className={`wrap case-article${isEcho ? ' echo-article' : ''}`} aria-labelledby="case-title">
+      <article className={`case-article${isEcho ? ' echo-article' : ''}`} aria-labelledby="case-title">
         <div className="case-bar">
           <a className="case-back" href="./#work"><Icon name="left" size={17} /> Back to work</a>
           <span className="eyebrow">CASE STUDY / {project.number}</span>
@@ -448,14 +542,12 @@ function CaseStudy({ project, echoStudy }: { project: Project; echoStudy?: typeo
         </header>
         <figure className={`case-image case-image--${project.id}`}>
           {featuredStudy?.hero ?? <ProjectArtwork cover={project.cover} full />}
-          <figcaption className="eyebrow"><span>FIG. 01</span> {featuredStudy?.caption ?? project.imageCaption ?? 'Illustrative project mockup'}</figcaption>
         </figure>
-        <div className="case-detail">
+        <div className={`case-detail${customChapters ? ' case-detail--helpr' : ''}`}>
           <nav className="case-contents" aria-label="Case study contents">
-            <p className="eyebrow">ON THIS PAGE</p>
-            <ul role="list">
-              {sections.map(({ id, title, navTitle }) => (
-                <li key={id}><a href={`#${id}`}>{navTitle ?? title}</a></li>
+            <ul role="list" className="case-contents-inner">
+              {sections.map(({ id, title }) => (
+                <li key={id}><a href={`#${id}`}>{title}</a></li>
               ))}
             </ul>
           </nav>
@@ -466,9 +558,6 @@ function CaseStudy({ project, echoStudy }: { project: Project; echoStudy?: typeo
                 {body}
               </section>
             ))}
-            {project.sourceUrl && (
-              <a className="case-source" href={project.sourceUrl}>View the original case study <Icon name="diagonal" size={16} /></a>
-            )}
           </div>
         </div>
       </article>
@@ -488,6 +577,140 @@ const experience = [
   { company: 'W3villa Tech', role: 'Junior UI/UX Designer', period: 'Mar 2025 – Sep 2025' },
   { company: 'ECHO India', role: 'UX Designer', period: 'Aug 2024 – Mar 2025' },
 ]
+
+const creativeDesigns = [
+  ['atom-dashboard', 'Atom dashboard in light and dark mode', 1435, 1123],
+  ['starclinch', 'StarClinch UX audit', 1650, 990],
+  ['no-names', 'No Names UX audit', 1650, 942],
+  ['kivo-resignation', 'Kivo.ai resignation feature', 1650, 952],
+  ['real-estate', 'Commercial real estate landing page', 1650, 923],
+  ['financial-products', 'Financial products landing page', 1650, 813],
+  ['appinventiv', 'Appinventiv landing page', 1650, 826],
+] as const
+
+function CreativeGallery() {
+  const track = useRef<HTMLDivElement>(null)
+  const drag = useRef<{ pointer: number; x: number; start: number; moved: boolean } | null>(null)
+  const suppressClick = useRef(false)
+  const idleUntil = useRef(0)
+  const [dragging, setDragging] = useState(false)
+  const repeatStart = useRef<HTMLAnchorElement>(null)
+
+  const loopWidth = () => {
+    const first = track.current?.firstElementChild
+    const repeat = repeatStart.current
+    return first instanceof HTMLElement && repeat?.offsetWidth ? repeat.offsetLeft - first.offsetLeft : 0
+  }
+
+  useEffect(() => {
+    const row = track.current
+    if (!row) return
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let visible = false
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting })
+    observer.observe(row)
+    let frame = 0
+    let last = 0
+    let remainder = 0
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick)
+      const elapsed = Math.min(40, now - (last || now))
+      last = now
+      if (!visible || document.hidden || motion.matches || drag.current || row.querySelector(':focus-visible') || now < idleUntil.current) return
+      remainder += elapsed * 0.032
+      const step = Math.floor(remainder)
+      if (!step) return
+      remainder -= step
+      const distance = loopWidth()
+      if (distance > 0) row.scrollLeft = (row.scrollLeft + step) % distance
+    }
+    frame = requestAnimationFrame(tick)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  const defer = () => { idleUntil.current = performance.now() + 3500 }
+  const move = (direction: number) => {
+    defer()
+    const row = track.current
+    if (!row) return
+    const repeat = loopWidth()
+    const tiles = Array.from(row.querySelectorAll<HTMLAnchorElement>('a')).filter((tile) => tile.offsetWidth > 0)
+    const firstOffset = tiles[0]?.offsetLeft ?? 0
+    const offsets = tiles.map((tile) => tile.offsetLeft - firstOffset)
+    if (repeat > 0) row.scrollLeft %= repeat
+    if (repeat > 0 && direction < 0 && row.scrollLeft <= 2) row.scrollLeft += repeat
+    const current = row.scrollLeft
+    const next = direction > 0 ? offsets.find((offset) => offset > current + 2) : offsets.slice().reverse().find((offset) => offset < current - 2)
+    row.scrollTo({
+      left: next ?? (direction > 0 ? row.scrollWidth - row.clientWidth : 0),
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
+  }
+
+  return (
+    <section className="wrap border-t border-(--line) py-12 sm:py-20" aria-labelledby="creative-title">
+      <div className="section-head mb-5 flex-wrap gap-4">
+        <div>
+          <h2 id="creative-title">Creative <em>UI designs.</em></h2>
+          <p className="mt-3 text-sm text-(--muted)">Drag or swipe to browse. Open any design to visit my Behance.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className="grid size-11 place-items-center rounded-full border border-(--line) hover:bg-(--card-surface)" aria-label="Previous designs" onClick={() => move(-1)}><Icon name="left" /></button>
+          <button type="button" className="grid size-11 place-items-center rounded-full border border-(--line) hover:bg-(--card-surface)" aria-label="Next designs" onClick={() => move(1)}><Icon name="right" /></button>
+        </div>
+      </div>
+      <div
+        ref={track}
+        className={`relative flex select-none gap-4 overflow-x-auto overscroll-x-contain px-2 py-2 [scrollbar-width:none] ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+        onPointerDown={(event) => {
+          defer()
+          suppressClick.current = false
+          if (event.pointerType === 'touch' || event.button !== 0) return
+          drag.current = { pointer: event.pointerId, x: event.clientX, start: event.currentTarget.scrollLeft, moved: false }
+        }}
+        onPointerMove={(event) => {
+          const gesture = drag.current
+          if (!gesture || gesture.pointer !== event.pointerId) return
+          const distance = event.clientX - gesture.x
+          if (!gesture.moved && Math.abs(distance) < 5) return
+          if (!gesture.moved) {
+            gesture.moved = true
+            event.currentTarget.setPointerCapture(event.pointerId)
+            setDragging(true)
+          }
+          event.currentTarget.scrollLeft = gesture.start - distance
+        }}
+        onPointerUp={(event) => {
+          if (drag.current?.pointer === event.pointerId) suppressClick.current = drag.current.moved
+          drag.current = null
+          setDragging(false)
+          defer()
+        }}
+        onPointerCancel={() => { drag.current = null; setDragging(false) }}
+        onPointerLeave={() => { if (!drag.current?.moved) drag.current = null }}
+        onLostPointerCapture={() => { drag.current = null; setDragging(false) }}
+        onClickCapture={(event) => {
+          if (event.detail && suppressClick.current) {
+            event.preventDefault()
+            suppressClick.current = false
+          }
+        }}
+        onTouchMove={defer}
+        onWheel={defer}
+      >
+        {[...creativeDesigns, ...creativeDesigns].map(([file, title, width, height], index) => (
+          <a key={`${file}-${index}`} ref={index === creativeDesigns.length ? repeatStart : undefined} className={`group relative grid h-[clamp(9rem,25vw,19rem)] shrink-0 cursor-inherit overflow-hidden rounded-xl border border-(--line) bg-(--card-surface) ${index >= creativeDesigns.length ? 'motion-reduce:hidden' : ''}`} style={{ aspectRatio: `${width} / ${height}` }} href={behanceUrl} target="_blank" rel="noreferrer" aria-label={`${title} — open Behance in a new tab`} aria-hidden={index >= creativeDesigns.length || undefined} tabIndex={index >= creativeDesigns.length ? -1 : undefined} draggable={false}>
+            <span className="absolute inset-0 grid place-items-center p-5 text-center text-sm text-(--muted)">{title}</span>
+            <img className="relative size-full min-h-0 min-w-0 bg-(--card-surface) object-contain" src={`/work/creative/${file}.webp`} alt="" width={width} height={height} loading="lazy" draggable={false} onError={(event) => { event.currentTarget.hidden = true }} />
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
 
 function Experience() {
   return (
@@ -509,7 +732,7 @@ function Experience() {
   )
 }
 
-function Portfolio() {
+function Portfolio({ introComplete }: { introComplete: boolean }) {
   const mainRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -547,7 +770,7 @@ function Portfolio() {
               <a className="primary-button" href={resume} download>Download CV <span className="sr-only">(PDF)</span><Icon name="download" size={17} /></a>
             </div>
           </div>
-          <HeroArtwork />
+          <HeroArtwork introComplete={introComplete} />
         </section>
 
         <section id="work" className="wrap work-section" aria-labelledby="work-title">
@@ -575,6 +798,8 @@ function Portfolio() {
           </div>
         </section>
 
+        <CreativeGallery />
+
         <section id="about" className="about-section" aria-labelledby="about-title">
           <div className="wrap">
             <div className="about-grid">
@@ -597,7 +822,7 @@ function Portfolio() {
 }
 
 // A draggable, throwable ball that bounces around inside the blue contact section.
-function ContactBall() {
+function ContactBall({ showFlowerFace }: { showFlowerFace: boolean }) {
   const ballRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -729,7 +954,7 @@ function ContactBall() {
 
   return (
     <div ref={ballRef} className="contact-ball" role="img" aria-label="A playful ball you can drag and throw around">
-      <span>GOOD DESIGN</span><PixelFlower /><span>GOOD COMPANY</span>
+      <span>GOOD DESIGN</span><PixelFlower showFace={showFlowerFace} /><span>GOOD COMPANY</span>
     </div>
   )
 }
@@ -758,7 +983,7 @@ function ThemeToggle() {
   )
 }
 
-function ContactFooter() {
+function ContactFooter({ showFlowerFace }: { showFlowerFace: boolean }) {
   const [copyStatus, setCopyStatus] = useState('')
 
   async function copyEmail() {
@@ -790,7 +1015,7 @@ function ContactFooter() {
           <p className="copy-status" role="status">{copyStatus}</p>
         </div>
       </div>
-      <ContactBall />
+      <ContactBall showFlowerFace={showFlowerFace} />
       <div className="wrap footer">
         <span>© {new Date().getFullYear()} Rishabh Negi</span>
         <ThemeToggle />
@@ -842,15 +1067,17 @@ export default function App() {
   const project = projects.find(({ id }) => id === projectId)
   const home = project ? './' : ''
   const headerRef = useRef<HTMLElement>(null)
-  const [showIntro, setShowIntro] = useState(shouldPlayIntro)
+  const [showIntro, setShowIntro] = useState(() => Boolean(project) || shouldPlayIntro())
+  const [caseReady, setCaseReady] = useState(project?.id !== 'iecho-feature' && project?.id !== 'helpr')
+  const markCaseReady = useCallback(() => setCaseReady(true), [])
   const focusOnReveal = useRef(false)
   const [chatOpen, setChatOpen] = useState(false)
   const closeChat = useCallback(() => setChatOpen(false), [])
   useScrollMotion(!showIntro, project?.id)
-  const finishIntro = useCallback((skipped = false) => {
-    focusOnReveal.current = skipped
+  const finishIntro = useCallback(() => {
+    focusOnReveal.current = Boolean(project)
     setShowIntro(false)
-  }, [])
+  }, [project])
 
   useLayoutEffect(() => {
     if (!showIntro && focusOnReveal.current) document.getElementById('main')?.focus({ preventScroll: true })
@@ -858,13 +1085,22 @@ export default function App() {
 
   useEffect(() => {
     if (project) document.title = `${project.title} — Rishabh Negi`
+    if (project && showIntro) return
     const section = document.getElementById(window.location.hash.slice(1))
     section?.scrollIntoView({ behavior: 'instant' })
-  }, [project])
+  }, [project, showIntro])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const header = headerRef.current
     if (!header) return
+
+    const site = header.parentElement
+    const measure = () => site?.style.setProperty('--case-header-height', `${header.offsetHeight}px`)
+    const observer = project ? new ResizeObserver(measure) : undefined
+    if (observer) {
+      measure()
+      observer.observe(header)
+    }
 
     let idleTimer: number | undefined
     const revealHeader = () => header.removeAttribute('data-scroll-hidden')
@@ -876,17 +1112,19 @@ export default function App() {
         return
       }
 
-      header.toggleAttribute('data-scroll-hidden', true)
-      idleTimer = window.setTimeout(revealHeader, 1000)
+      header.setAttribute('data-scroll-hidden', '')
+      idleTimer = window.setTimeout(revealHeader, 1300)
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => {
       window.removeEventListener('scroll', handleScroll)
       window.clearTimeout(idleTimer)
+      observer?.disconnect()
+      if (observer) site?.style.removeProperty('--case-header-height')
       revealHeader()
     }
-  }, [])
+  }, [project])
 
   return (
     <div id="top" className="site">
@@ -894,8 +1132,7 @@ export default function App() {
       <header className="site-header" ref={headerRef}>
         <div className="wrap header-inner">
           <a href={`${home}#top`} className="brand" aria-label="Rishabh Negi, home">
-            <span className="brand-mark" aria-hidden="true">rn<span>.</span></span>
-            <span className="brand-name">Rishabh Negi</span>
+            <span className="brand-mark" aria-hidden="true">RN</span>
           </a>
           <nav className="main-nav" aria-label="Main navigation">
             <a href={`${home}#work`}>Work</a>
@@ -907,18 +1144,18 @@ export default function App() {
             <button type="button" className="header-action chat-trigger" aria-label="Ask AI about Rishabh" aria-expanded={chatOpen} onClick={() => setChatOpen((open) => !open)}>
               <ChatIcon size={16} /><span>Ask AI</span>
             </button>
-            <a href={resume} download className="header-action">Download résumé <span className="sr-only">(PDF)</span><Icon name="download" size={15} /></a>
+            <a href={resume} download className="header-action download-action" aria-label="Download résumé (PDF)"><span className="download-label">Download résumé</span><Icon name="download" size={15} /></a>
           </div>
         </div>
       </header>
-      {project?.id === 'iecho-feature' ? (
-        <Suspense fallback={<main id="main" className="wrap py-20" aria-busy="true"><h1>Echo India</h1></main>}>
-          <EchoCaseStudy project={project} />
+      {project?.id === 'iecho-feature' || project?.id === 'helpr' ? (
+        <Suspense fallback={<main id="main" aria-busy="true" />}>
+          {project.id === 'helpr' ? <HelpRCaseStudy project={project} onReady={markCaseReady} /> : <EchoCaseStudy project={project} onReady={markCaseReady} />}
         </Suspense>
-      ) : project ? <CaseStudy project={project} /> : <Portfolio />}
-      <ContactFooter />
+      ) : project ? <CaseStudy project={project} /> : <Portfolio introComplete={!showIntro} />}
+      <ContactFooter showFlowerFace={Boolean(project)} />
       <ChatBot open={chatOpen} onClose={closeChat} />
-      {showIntro && <PortfolioIntro onFinish={finishIntro} />}
+      {showIntro && <PortfolioIntro onFinish={finishIntro} caseTitle={project?.title} ready={caseReady} />}
     </div>
   )
 }

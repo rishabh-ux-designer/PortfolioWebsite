@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type ComponentType } from 'react'
 import { EchoCover, EchoFindingScreens, EchoFinalScreens, EchoNewScreens, EchoOldScreens, EchoPostingScreens, EchoReadingScreens } from './EchoArtwork'
 import type { CaseChapter } from './StudyMedia'
 
-function ScreenPreview({ label, Artwork }: { label: string; Artwork: ComponentType }) {
+function ScreenPreview({ label, Artwork, desktop = false }: { label: string; Artwork: ComponentType; desktop?: boolean }) {
   const [open, setOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -18,8 +18,8 @@ function ScreenPreview({ label, Artwork }: { label: string; Artwork: ComponentTy
   }, [open])
 
   return (
-    <div data-scroll-card>
-      <div className="echo-preview relative rounded-lg">
+    <div className="case-media-first min-w-0" data-scroll-card>
+      <div className={`echo-preview relative rounded-lg${desktop ? '' : ' mx-auto w-full max-w-[760px]'}`}>
         <div aria-hidden="true" className="echo-stage pointer-events-none"><Artwork /></div>
         <button ref={trigger} type="button" className="absolute inset-0 cursor-zoom-in rounded-lg" aria-haspopup="dialog" aria-label={`Enlarge ${label}`} onClick={() => setOpen(true)} />
       </div>
@@ -43,12 +43,12 @@ type Detail = readonly [title: string, description: string]
 
 function DetailCards({ items, numbered = false }: { items: readonly Detail[]; numbered?: boolean }) {
   return (
-    <ul role="list" className={`grid gap-4 ${items.length === 3 ? 'md:grid-cols-3' : 'sm:grid-cols-2'}`}>
+    <ul role="list" className={`grid gap-5 ${items.length === 3 ? 'md:grid-cols-3' : 'sm:grid-cols-2'}`}>
       {items.map(([title, description], index) => (
-        <li key={title} className="grid content-start gap-2 rounded-lg border border-(--line) bg-(--card-surface) p-5 sm:p-6">
+        <li key={title} className="grid content-start gap-2.5 rounded-lg border border-(--line) bg-(--card-surface) p-5 sm:p-6">
           {numbered && <span className="eyebrow echo-accent">{String(index + 1).padStart(2, '0')}</span>}
-          <h3 className="text-lg leading-tight font-bold">{title}</h3>
-          <p>{description}</p>
+          <h3 className="text-[15px] leading-snug font-bold">{title}</h3>
+          <p className="text-[14px] leading-relaxed text-(--muted)">{description}</p>
         </li>
       ))}
     </ul>
@@ -75,10 +75,10 @@ function Flow({ legacy = false }: { legacy?: boolean }) {
     <div className={`rounded-xl p-4 sm:p-6 ${legacy ? 'bg-(--echo-panel)' : 'bg-(--echo-tint)'}`}>
       <ol className={`grid gap-4 ${legacy ? 'lg:grid-cols-5' : 'md:grid-cols-3'}`}>
         {steps.map(([title, description], index) => (
-          <li key={title} className="relative grid content-start gap-2 rounded-lg bg-(--card-surface) p-4">
+          <li key={title} className="relative grid content-start gap-2.5 rounded-lg bg-(--card-surface) p-4 sm:p-5">
             <span className="eyebrow echo-accent">{String(index + 1).padStart(2, '0')}</span>
-            <h3 className="text-base leading-tight font-bold">{title}</h3>
-            <p>{description}</p>
+            <h3 className="text-[15px] leading-snug font-bold">{title}</h3>
+            <p className="text-[14px] leading-relaxed text-(--muted)">{description}</p>
             {index < steps.length - 1 && (
               <span aria-hidden="true" className={`echo-accent absolute top-1/2 -right-4 hidden w-4 -translate-y-1/2 text-center ${legacy ? 'lg:block' : 'md:block'}`}>→</span>
             )}
@@ -90,7 +90,7 @@ function Flow({ legacy = false }: { legacy?: boolean }) {
           <div className="hidden h-8 justify-end pr-[7%] lg:flex" aria-hidden="true">
             <img src="/assets/echo-study/70041891c36ebdd7.svg" alt="" className="max-w-full" />
           </div>
-          <p className="mt-3 rounded-lg bg-(--card-surface) px-4 py-3 font-semibold">↶ Step 05 → Step 02: Repeat the entire loop for every program and session.</p>
+          <p className="mt-4 rounded-lg bg-(--card-surface) px-4 py-3 text-[14px] font-semibold">↶ Step 05 → Step 02: Repeat the entire loop for every program and session.</p>
         </>
       )}
     </div>
@@ -119,9 +119,9 @@ const chapters: CaseChapter[] = [
         ['For doctors', 'Discussions and learning material lived in different places, spread across many groups.'],
         ['For the platform', 'Engagement dropped, and knowledge shared in chats was not captured alongside the sessions.'],
       ]} />
-      <aside className="grid gap-2 rounded-lg bg-(--blue) p-6 text-white sm:p-8">
+      <aside className="grid gap-2.5 rounded-lg bg-(--blue) p-6 text-white sm:p-8">
         <span className="eyebrow text-(--lime)">How might we</span>
-        <blockquote className="max-w-[48ch] text-xl leading-snug font-semibold sm:text-2xl">Let doctors post or announce to the right program in Echo as quickly as they do on WhatsApp?</blockquote>
+        <blockquote className="max-w-[54ch] text-base leading-relaxed font-semibold sm:text-lg">Let doctors post or announce to the right program in Echo as quickly as they do on WhatsApp?</blockquote>
       </aside>
     </>,
   },
@@ -160,10 +160,10 @@ const chapters: CaseChapter[] = [
     id: 'ui-comparison', title: 'Old UI vs new UI', body: <>
       <p>The same task, shown side by side.</p>
       {comparisons.map(({ title, Artwork, caption }) => (
-        <figure key={title} className="grid gap-3">
-          <h3 className="text-xl leading-tight font-bold">{title}</h3>
+        <figure key={title} className="mt-2 grid gap-4">
+          <h3 className="text-sm leading-snug font-bold">{title}</h3>
           <ScreenPreview label={`${title.toLowerCase()} comparison`} Artwork={Artwork} />
-          <figcaption className="text-sm text-(--muted)">{caption}</figcaption>
+          <figcaption className="text-[14px] leading-relaxed text-(--muted)">{caption}</figcaption>
         </figure>
       ))}
     </>,
@@ -171,7 +171,7 @@ const chapters: CaseChapter[] = [
   {
     id: 'before-and-after', title: 'Before and after', body: (
       <div className="overflow-hidden rounded-lg border border-(--line) bg-(--card-surface)">
-        <table className="w-full table-fixed border-collapse text-left text-sm sm:text-base">
+        <table className="w-full table-fixed border-collapse text-left text-[14px]">
           <thead className="bg-(--echo-panel)"><tr>
             <th scope="col" className="w-[25%] p-3 sm:p-5">Area</th>
             <th scope="col" className="p-3 sm:p-5">Before</th>
@@ -210,7 +210,7 @@ const chapters: CaseChapter[] = [
 export const echoStudy = {
   title: 'Echo India',
   tagline: 'Redesigning peer-to-peer clinical discussions into a unified, low-friction social feed to replace fragmented WhatsApp groups.',
-  hero: <ScreenPreview label="Echo India desktop Conversations design" Artwork={EchoCover} />,
+  hero: <ScreenPreview label="Echo India desktop Conversations design" Artwork={EchoCover} desktop />,
   caption: 'Echo India · Unified Conversations on desktop',
   chapters,
 }

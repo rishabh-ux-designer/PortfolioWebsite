@@ -29,15 +29,13 @@ function Decoration({ file, className }: { file: string; className?: string }) {
 type ShotProps = {
   file: Screen
   alt: string
-  ratio?: number
-  top?: boolean
   overlay?: Screen
   mode?: 'request' | 'modal' | 'receipt'
 }
 
-function Shot({ file, alt, ratio, top, overlay, mode }: ShotProps) {
+function Shot({ file, alt, overlay, mode }: ShotProps) {
   return (
-    <div className={`kivo-shot${top ? ' kivo-shot--top' : ''}${mode ? ` kivo-shot--${mode}` : ''}`} style={ratio ? { aspectRatio: ratio } : undefined}>
+    <div className={`kivo-shot${mode ? ` kivo-shot--${mode}` : ''}`}>
       <ScreenImage file={file} alt={alt} className="kivo-shot-base" />
       {overlay && <ScreenImage file={overlay} alt="" className="kivo-shot-overlay" />}
     </div>
@@ -77,15 +75,15 @@ const approach = [
 ]
 
 const gallery: ShotProps[] = [
-  { file: '2c90b.png', alt: 'HR travel request queue.', ratio: 713 / 390 },
-  { file: '239af.png', alt: 'Travel request and bill upload screen.', ratio: 640.41 / 390 },
-  { file: 'd405b.png', alt: 'Kivo.ai travel details screen.', ratio: 694 / 390, top: true },
-  { file: 'f8fa6.png', alt: 'Employee travel request list.', ratio: 713 / 401 },
-  { file: '87c35.png', alt: 'Travel and expense details view.', ratio: 731 / 399, top: true },
-  { file: 'f8fa6.png', alt: 'Raise Request form over the employee travel request list.', ratio: 713 / 401.603, overlay: '20cff.png', mode: 'modal' },
-  { file: 'ea8b1.png', alt: 'Travel and expense list with status labels.', ratio: 713 / 401 },
-  { file: 'df987.png', alt: 'Travel Expense Report showing submitted trip details and bills.', ratio: 712.41 / 400.913, top: true },
-  { file: 'df987.png', alt: 'Receipt preview over the Travel Expense Report.', ratio: 714.237 / 401.941, top: true, overlay: '7afcb.png', mode: 'receipt' },
+  { file: '2c90b.png', alt: 'HR travel request queue.' },
+  { file: '239af.png', alt: 'Travel request and bill upload screen.' },
+  { file: 'd405b.png', alt: 'Kivo.ai travel details screen.' },
+  { file: 'f8fa6.png', alt: 'Employee travel request list.' },
+  { file: '87c35.png', alt: 'Travel and expense details view.' },
+  { file: 'f8fa6.png', alt: 'Raise Request form over the employee travel request list.', overlay: '20cff.png', mode: 'modal' },
+  { file: 'ea8b1.png', alt: 'Travel and expense list with status labels.' },
+  { file: 'df987.png', alt: 'Travel Expense Report showing submitted trip details and bills.' },
+  { file: 'df987.png', alt: 'Receipt preview over the Travel Expense Report.', overlay: '7afcb.png', mode: 'receipt' },
 ]
 
 function ProcessSteps() {
@@ -110,12 +108,12 @@ function InterfaceComparison() {
     <div className="kivo-comparison">
       <figure>
         <figcaption>Employee Screen</figcaption>
-        <Shot file="f8fa6.png" alt="Employee travel requests dashboard." ratio={587 / 331} />
+        <Shot file="f8fa6.png" alt="Employee travel requests dashboard." />
       </figure>
       <figure>
         <figcaption>HR Screen</figcaption>
         <div className="kivo-annotated kivo-tracking">
-          <Shot file="2c90b.png" alt="HR dashboard for monitoring and approving employee travel requests." ratio={606 / 331} />
+          <Shot file="2c90b.png" alt="HR dashboard for monitoring and approving employee travel requests." />
           <div className="kivo-annotation-stage kivo-tracking-lines" aria-hidden="true">
             <Decoration file="69a5c.svg" className="kivo-line-start" />
             <Decoration file="9b2a1.svg" className="kivo-line-end" />
@@ -132,14 +130,14 @@ function ApplyingForTravel() {
     <div className="kivo-application">
       <figure>
         <figcaption>Raise Request</figcaption>
-        <Shot file="f8fa6.png" alt="Raise Request dialog showing dates, destination, travel details, and a submit button." ratio={1037 / 584.748} overlay="20cff.png" mode="request" />
+        <Shot file="f8fa6.png" alt="Raise Request dialog showing dates, destination, travel details, and a submit button." overlay="20cff.png" mode="request" />
       </figure>
       <figure>
         <figcaption>Upload Bills</figcaption>
         <div className="kivo-annotated kivo-upload">
-          <Shot file="239af.png" alt="Travel request details with fields for transport and bill attachments." ratio={1037 / 633.389} />
+          <Shot file="239af.png" alt="Travel request details with fields for transport and bill attachments." />
           <p className="kivo-annotation-label">Upload Bills</p>
-          <Shot file="077cb.png" alt="Attachment area for reviewing and adding supporting bills." ratio={1036 / 218} />
+          <Shot file="077cb.png" alt="Attachment area for reviewing and adding supporting bills." />
           <div className="kivo-annotation-stage kivo-upload-lines" aria-hidden="true">
             <Decoration file="ef560.svg" className="kivo-line-start" />
             <Decoration file="e5bc6.svg" className="kivo-line-end" />
