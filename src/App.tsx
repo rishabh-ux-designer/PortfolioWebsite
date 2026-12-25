@@ -15,6 +15,7 @@ const email = 'rrishabnegi567@gmail.com'
 const linkedinUrl = 'https://www.linkedin.com/in/rishabh-negi-687949262/'
 const behanceUrl = 'https://www.behance.net/rishabrajput1?tracking_source=search_users%7Crishab%20negi'
 const resume = '/Rishabh-Negi-Resume.pdf'
+const resumeFilename = 'Rishabh_Negi_Product_Designer_Resume.pdf'
 
 const iconPaths = {
   diagonal: 'M5 19 19 5M7 5h12v12',
@@ -717,7 +718,7 @@ function Experience() {
     <section id="experience" className="experience-section" aria-labelledby="experience-title">
       <div className="section-head experience-heading">
         <h2 id="experience-title">My <em>experience.</em></h2>
-        <a className="primary-button" href={resume} download>Download résumé <span className="sr-only">(PDF)</span><Icon name="download" size={17} /></a>
+        <a className="primary-button" href={resume} download={resumeFilename}>Download résumé <span className="sr-only">(PDF)</span><Icon name="download" size={17} /></a>
       </div>
       <ul className="experience-list">
         {experience.map(({ company, role, period, current }) => (
@@ -767,7 +768,7 @@ function Portfolio({ introComplete }: { introComplete: boolean }) {
             <h1 id="hero-title">Designing Experiences That <em>Matter.</em></h1>
             <p className="hero-intro">Hey, I’m Rishabh. I’m a product designer who looks at how people use things, where they get stuck, and what would make the experience easier.</p>
             <div className="hero-actions">
-              <a className="primary-button" href={resume} download>Download CV <span className="sr-only">(PDF)</span><Icon name="download" size={17} /></a>
+              <a className="primary-button" href={resume} download={resumeFilename}>Download CV <span className="sr-only">(PDF)</span><Icon name="download" size={17} /></a>
             </div>
           </div>
           <HeroArtwork introComplete={introComplete} />
@@ -1144,7 +1145,7 @@ export default function App() {
             <button type="button" className="header-action chat-trigger" aria-label="Ask AI about Rishabh" aria-expanded={chatOpen} onClick={() => setChatOpen((open) => !open)}>
               <ChatIcon size={16} /><span>Ask AI</span>
             </button>
-            <a href={resume} download className="header-action download-action" aria-label="Download résumé (PDF)"><span className="download-label">Download résumé</span><Icon name="download" size={15} /></a>
+            <a href={resume} download={resumeFilename} className="header-action download-action" aria-label="Download résumé (PDF)"><span className="download-label">Download résumé</span><Icon name="download" size={15} /></a>
           </div>
         </div>
       </header>
