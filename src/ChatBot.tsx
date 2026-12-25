@@ -73,7 +73,14 @@ export default function ChatBot({ open, onClose }: { open: boolean; onClose: () 
             {message.reply?.links && (
               <div className="chatbot-links">
                 {message.reply.links.map(({ label, href }) => (
-                  <a key={href} href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{label}</a>
+                  <a
+                    key={href}
+                    href={href}
+                    {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
+                    {...(href.endsWith('.pdf') ? { download: 'Rishabh_Negi_Product_Designer_Resume.pdf' } : {})}
+                  >
+                    {label}
+                  </a>
                 ))}
               </div>
             )}
